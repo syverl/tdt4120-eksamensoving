@@ -4,7 +4,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v6 · 05.12.2026";
+const VERSJON = "v7 · 05.12.2026";
 const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
@@ -126,7 +126,7 @@ function oversikt(){
   const q = quizStat(), p = planStat();
   return `<div class="hero"><div>
   <h1>TDT4120 Algoritmer og datastrukturer – eksamensøving</h1>
-  <p class="lead">Egne oppsummeringer, quiz med forklaring på hvert svar, oppgavegeneratorer, eksamenssimulator, visualiseringer, formelark og øvingsplan. Bygget på pensumheftet 2026 og ${EKSAMENER.length} gamle eksamener (2022–2026). Eksamen er <b>onsdag 09.12.2026 kl. 15:00</b>, 4 timer, uten hjelpemidler.</p>
+  <p class="lead">Egne oppsummeringer, quiz med forklaring på hvert svar, oppgavegeneratorer, eksamenssimulator, visualiseringer, formelark og øvingsplan. Bygget på pensumheftet 2026 og ${EKSAMENER.length} gamle eksamener (2018–2026). Eksamen er <b>onsdag 09.12.2026 kl. 15:00</b>, 4 timer, uten hjelpemidler.</p>
   <div class="row"><a class="btn primary" href="#/arena">Øv på oppgaver</a><a class="btn" href="#/eksamen">Ta en øvingseksamen</a><a class="btn" href="#/plan">Øvingsplan</a><a class="btn" href="#/formelark">Formelark</a></div>
   </div><div class="stats">
   <div><b>${dagerIgjen()}</b></div>
@@ -191,7 +191,7 @@ function oppgaver(id){
     <div class="card tablewrap"><table><tr><th>Oppg.</th><th>Tema</th><th>Type</th><th>Hva det handler om (min oppsummering)</th></tr>
     ${e.o.map(o=>`<tr><td>${o[0]}</td><td><a href="#/teori/${o[1]}">${o[1]}</a>${temaById[o[1]].status==="todo"?' <span class="chip warn">ikke dekket</span>':""}</td><td>${TYPER[o[2]]}</td><td>${esc(o[3])}</td></tr>`).join("")}</table></div>`;
   }
-  return `<h1>Gamle eksamensoppgaver</h1><p class="lead">De ${EKSAMENER.length} nyeste skoleeksamenene, med min kategorisering av hver oppgave. Lenkene går til PDF-ene på fagsiden (algdat.idi.ntnu.no). Eldre sett finner du på <a href="${ALLE_EKS_URL}" target="_blank" rel="noopener">fagsidens eksamensside</a>. Hjemmeeksamener (2020–2022) er mindre representative.</p>
+  return `<h1>Gamle eksamensoppgaver</h1><p class="lead">${EKSAMENER.length} skoleeksamener fra 2018 til 2026, med min kategorisering av hver oppgave. Lenkene går til PDF-ene på fagsiden (algdat.idi.ntnu.no). Eldre sett finner du på <a href="${ALLE_EKS_URL}" target="_blank" rel="noopener">fagsidens eksamensside</a>. Hjemmeeksamener (2020–2022) er mindre representative.</p>
   ${EKSAMENER.map(e=>`<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${e.navn}</h3><span class="small muted">${e.dato} · ${e.vekt}</span></div>
   <div class="row"><a class="btn" href="#/oppgaver/${e.id}">Oppgaveoversikt</a><a class="btn" href="${e.oppg}" target="_blank" rel="noopener">Oppgaver</a><a class="btn" href="${e.losn}" target="_blank" rel="noopener">Løsning</a></div></div></div>`).join("")}`;
 }
@@ -210,8 +210,8 @@ function analyse(){
   const ybars = ySort.map(([k,v]) => `<div class="bar"><span>${TYPER[k]}</span><span class="t"><i style="width:${100*(v/n)/ymax}%"></i></span><span class="n">${(v/n).toFixed(1)}</span></div>`).join("");
   const matrise = `<table><tr><th>Tema</th>${EKSAMENER.map(e=>`<th>${e.id.replace("-"," ")}</th>`).join("")}<th>Sum</th></tr>${TEMA.map(t=>`<tr><td>${t.id}</td>${EKSAMENER.map(e=>{const c=e.o.filter(o=>o[1]===t.id).length;return `<td>${c||'<span class="muted">·</span>'}</td>`;}).join("")}<td><b>${temaAnt[t.id]||0}</b></td></tr>`).join("")}</table>`;
   return `<h1>Eksamensanalyse</h1>
-  <p class="lead">${EKSAMENER.length} eksamener (desember 2022 – august 2026), ${EKSAMENER.reduce((s,e)=>s+e.o.length,0)} oppgaver. Hver oppgave er plassert på ett tema og én type. Tallene er gjennomsnittlig andel av eksamen i prosent.</p>
-  <div class="note small"><b>Usikkerhet:</b> 2025-aug, 2024-aug og 2022-des oppgir ikke vekter, og der antar jeg lik vekt per oppgave. Kategoriseringen er min egen, og noen oppgaver kunne hørt til to temaer. Stabil matching (T14) står ikke tydelig i pensumheftet, men har kommet på 4 av 7 eksamener.</div>
+  <p class="lead">${EKSAMENER.length} eksamener (desember 2018 – august 2026), ${EKSAMENER.reduce((s,e)=>s+e.o.length,0)} oppgaver. Hver oppgave er plassert på ett tema og én type. Tallene er gjennomsnittlig andel av eksamen i prosent.</p>
+  <div class="note small"><b>Usikkerhet:</b> 2025-aug, 2024-aug, 2023-aug, 2022-des, 2019-nov og 2018-des oppgir ikke vekter, og der antar jeg lik vekt per oppgave. Kategoriseringen er min egen, og noen oppgaver kunne hørt til to temaer. Stabil matching (T14) står ikke tydelig i pensumheftet, men har kommet på 5 av 10 analyserte eksamener.</div>
   <h2>Hvor mye hvert tema teller (% av eksamen, snitt)</h2><div class="card">${bars}</div>
   <h2>Oppgavetyper (% av eksamen, snitt)</h2><div class="card">${ybars}</div>
   <h2>Antall oppgaver per tema og eksamen</h2><div class="card tablewrap">${matrise}</div>
@@ -318,7 +318,7 @@ function formelark(){
   return `<h1>Formelark</h1><p class="lead">Alt du bør kunne utenat, siden eksamen er uten hjelpemidler. Kjøretidene er fra CLRS 4. utgave. Skriv det gjerne av for hånd et par ganger.</p><div class="card">${FORMELARK}</div>`;
 }
 function teoriListe(){
-  return `<h1>Teori</h1><p class="lead">Ett tema per forelesning (F13 og F14 er slått sammen). Hver side har idé, pseudokode, kjøretid, vanlige feil, ett eksempel og quiz.</p>${mestringskart()}`;
+  return `<h1>Teori</h1><p class="lead">Ett tema per forelesning (F13 og F14 er slått sammen). Hver side har idé, mer teori, pseudokode, kjøretid, en «må kunne»-liste, vanlige feil, eksempel, typiske eksamensspørsmål og quiz.</p>${window.EKSAMENSRAD?`<details class="toc" style="margin:1rem 0"><summary>Råd om eksamen fra fagsiden</summary><ul>${EKSAMENSRAD.map(r=>`<li>${r}</li>`).join("")}</ul></details>`:""}${mestringskart()}`;
 }
 function teori(id){
   const t = temaById[id]; if (!t) return ikkeFunnet();
@@ -335,14 +335,17 @@ function teori(id){
   <h1>${t.id} ${esc(t.tittel)}</h1><p class="lead">${esc(t.kort)}.</p>
   <div class="row"><span class="chip">Quiz ${st.riktig} av ${st.n} riktig</span><span class="chip">${t.f} · ${esc(t.kap)}</span>
   <button class="btn small" id="lest" data-id="${id}">${S.lest[id] ? "✓ Merket som lest" : "Merk som lest"}</button></div>
-  <details class="toc" style="margin-top:1rem"><summary>På denne siden</summary><a href="#/teori/${id}" data-scroll="s-ide">Idé</a> · <a href="#/teori/${id}" data-scroll="s-pseudo">Pseudokode</a> · <a href="#/teori/${id}" data-scroll="s-tid">Kjøretid</a> · <a href="#/teori/${id}" data-scroll="s-feil">Vanlige feil</a> · <a href="#/teori/${id}" data-scroll="s-eks">Eksempel</a> · <a href="#/teori/${id}" data-scroll="s-oppg">Eksamensoppgaver</a> · <a href="#/teori/${id}" data-scroll="s-quiz">Quiz</a></details>
+  <details class="toc" style="margin-top:1rem"><summary>På denne siden</summary><a href="#/teori/${id}" data-scroll="s-ide">Idé</a>${t.mer?` · <a href="#/teori/${id}" data-scroll="s-mer">Mer teori</a>`:""} · <a href="#/teori/${id}" data-scroll="s-pseudo">Pseudokode</a> · <a href="#/teori/${id}" data-scroll="s-tid">Kjøretid</a>${t.pugg?` · <a href="#/teori/${id}" data-scroll="s-pugg">Må kunne</a>`:""} · <a href="#/teori/${id}" data-scroll="s-feil">Vanlige feil</a> · <a href="#/teori/${id}" data-scroll="s-eks">Eksempel</a>${t.eksamen?` · <a href="#/teori/${id}" data-scroll="s-eksq">Typiske eksamensspørsmål</a>`:""} · <a href="#/teori/${id}" data-scroll="s-oppg">Eksamensoppgaver</a> · <a href="#/teori/${id}" data-scroll="s-quiz">Quiz</a></details>
   <div class="goal"><b>Læringsmål</b> (fritt etter pensumheftet)<ul>${t.maal.map(m=>`<li>${m}</li>`).join("")}</ul></div>
   <h2 id="s-ide">Idé</h2>${t.ide}
+  ${t.mer?`<h2 id="s-mer">Mer teori</h2><div class="mer">${t.mer}</div>`:""}
   <h2 id="s-pseudo">Pseudokode</h2><pre>${esc(t.pseudo)}</pre>
   <h2 id="s-tid">Kjøretid</h2><div class="tablewrap">${t.tid}</div>
+  ${t.pugg?`<h2 id="s-pugg">Må kunne</h2><div class="goal"><ul>${t.pugg.map(p=>`<li>${p}</li>`).join("")}</ul></div>`:""}
   <h2 id="s-feil">Vanlige feil</h2><ul>${t.feil.map(f=>`<li>${f}</li>`).join("")}</ul>
   <h2 id="s-eks">Eksempel</h2><div class="card">${t.eks}</div>
   ${t.usikker?`<div class="note"><b>Usikkert:</b> ${t.usikker}</div>`:""}
+  ${t.eksamen?`<h2 id="s-eksq">Typiske eksamensspørsmål</h2><p class="muted">Tenk ut svaret selv før du åpner. Årstallet viser hvor spørsmålet (eller et lignende) er hentet fra.</p>${t.eksamen.map(([q,a])=>`<details class="toc qa"><summary>${q}</summary><p>${a}</p></details>`).join("")}`:""}
   <h2 id="s-oppg">Eksamensoppgaver om temaet</h2>${oppgHTML}
   <h2 id="s-quiz">Quiz (${qs.length} spørsmål)</h2>${qs.map((q,i)=>quizHTML(q,i+1,qs.length)).join("")}`;
 }
@@ -359,11 +362,11 @@ function kilder(){
   <li>Cormen mfl., <i>Introduction to Algorithms</i>, 4. utg., fra hukommelsen for standardresultater. Kjøretidene er standard, men sjekk boka ved tvil.</li></ul></div>
   <div class="card"><h3 style="margin-top:0">Ikke lest / ikke brukt ennå</h3><ul>
   <li>Selve læreboka (ikke slått opp side for side)</li>
-  <li>Forelesningsvideoer og lysark (Panopto)</li>
+  <li>Forelesningsvideoer (Panopto). Lysarkene er lest.</li>
   <li>Problemløsningsguiden</li>
-  <li>FAQ-forklaringer til gamle eksamener</li>
-  <li>Eksamen august 2023 og alt eldre enn desember 2022</li>
-  <li>Øvingene i øvingssystemet</li></ul></div>
+  <li>De lange FAQ-forklaringene til gamle eksamener (bare eksamensrådene er brukt)</li>
+  <li>Eksamener eldre enn 2018, og 2020–2022 utenom desember 2022</li>
+  <li>Selve øvingsoppgavene i INGInious (bare temaplanen på øvingssiden)</li></ul></div>
   <div class="card"><h3 style="margin-top:0">Om fasit og usikkerhet</h3><p>Alle quizsvar er kontrollert mot læreboka eller løsningsforslagene. Der noe er usikkert står det i en gul boks. Finner du en feil, stol på boka og løsningsforslaget.</p></div>
   <p class="small muted">Laget som egen studieressurs. Ikke offisielt fra emnet. ${VERSJON}.</p>`;
 }
@@ -417,7 +420,7 @@ function bindPage(){
 // ---------- søk ----------
 let INDEKS = null;
 const lagIndeks = () => [
-  ...TEMA.map(t => ({h:`#/teori/${t.id}`, t:`${t.id} ${t.tittel}`, s:"Teori", x:(t.tittel+" "+t.kort+" "+(t.ide||"")+" "+(t.pseudo||"")).toLowerCase()})),
+  ...TEMA.map(t => ({h:`#/teori/${t.id}`, t:`${t.id} ${t.tittel}`, s:"Teori", x:strip(t.tittel+" "+t.kort+" "+(t.ide||"")+" "+(t.pseudo||"")+" "+(t.mer||"")+" "+(t.pugg||[]).join(" ")+" "+(t.eksamen||[]).flat().join(" ")).toLowerCase()})),
   ...QUIZ.map(q => ({h:`#/teori/${q.t}`, t:strip(q.sp).slice(0,90), s:`Quiz, ${q.t}`, x:strip(q.sp+" "+q.a.map(a=>a[0]+" "+a[2]).join(" ")).toLowerCase()})),
   ...EKSAMENER.flatMap(e => e.o.map(o => ({h:`#/oppgaver/${e.id}`, t:`${e.navn}, oppg. ${o[0]}: ${o[3]}`, s:"Eksamensoppgave", x:(o[3]+" "+temaById[o[1]].tittel).toLowerCase()}))),
   {h:"#/formelark", t:"Formelark", s:"Side", x:strip(FORMELARK).toLowerCase()},
