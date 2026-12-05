@@ -4,7 +4,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v7 · 05.12.2026";
+const VERSJON = "v8 · 05.12.2026";
 const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
@@ -318,7 +318,7 @@ function formelark(){
   return `<h1>Formelark</h1><p class="lead">Alt du bør kunne utenat, siden eksamen er uten hjelpemidler. Kjøretidene er fra CLRS 4. utgave. Skriv det gjerne av for hånd et par ganger.</p><div class="card">${FORMELARK}</div>`;
 }
 function teoriListe(){
-  return `<h1>Teori</h1><p class="lead">Ett tema per forelesning (F13 og F14 er slått sammen). Hver side har idé, mer teori, pseudokode, kjøretid, en «må kunne»-liste, vanlige feil, eksempel, typiske eksamensspørsmål og quiz.</p>${window.EKSAMENSRAD?`<details class="toc" style="margin:1rem 0"><summary>Råd om eksamen fra fagsiden</summary><ul>${EKSAMENSRAD.map(r=>`<li>${r}</li>`).join("")}</ul></details>`:""}${mestringskart()}`;
+  return `<h1>Teori</h1><p class="lead">Ett tema per forelesning (F13 og F14 er slått sammen). Hver side har idé, mer teori, stoff fra læreboka, pseudokode, kjøretid, en «må kunne»-liste, vanlige feil, eksempel, typiske eksamensspørsmål og quiz.</p>${window.EKSAMENSRAD?`<details class="toc" style="margin:1rem 0"><summary>Råd om eksamen fra fagsiden</summary><ul>${EKSAMENSRAD.map(r=>`<li>${r}</li>`).join("")}</ul></details>`:""}${mestringskart()}`;
 }
 function teori(id){
   const t = temaById[id]; if (!t) return ikkeFunnet();
@@ -335,10 +335,11 @@ function teori(id){
   <h1>${t.id} ${esc(t.tittel)}</h1><p class="lead">${esc(t.kort)}.</p>
   <div class="row"><span class="chip">Quiz ${st.riktig} av ${st.n} riktig</span><span class="chip">${t.f} · ${esc(t.kap)}</span>
   <button class="btn small" id="lest" data-id="${id}">${S.lest[id] ? "✓ Merket som lest" : "Merk som lest"}</button></div>
-  <details class="toc" style="margin-top:1rem"><summary>På denne siden</summary><a href="#/teori/${id}" data-scroll="s-ide">Idé</a>${t.mer?` · <a href="#/teori/${id}" data-scroll="s-mer">Mer teori</a>`:""} · <a href="#/teori/${id}" data-scroll="s-pseudo">Pseudokode</a> · <a href="#/teori/${id}" data-scroll="s-tid">Kjøretid</a>${t.pugg?` · <a href="#/teori/${id}" data-scroll="s-pugg">Må kunne</a>`:""} · <a href="#/teori/${id}" data-scroll="s-feil">Vanlige feil</a> · <a href="#/teori/${id}" data-scroll="s-eks">Eksempel</a>${t.eksamen?` · <a href="#/teori/${id}" data-scroll="s-eksq">Typiske eksamensspørsmål</a>`:""} · <a href="#/teori/${id}" data-scroll="s-oppg">Eksamensoppgaver</a> · <a href="#/teori/${id}" data-scroll="s-quiz">Quiz</a></details>
+  <details class="toc" style="margin-top:1rem"><summary>På denne siden</summary><a href="#/teori/${id}" data-scroll="s-ide">Idé</a>${t.mer?` · <a href="#/teori/${id}" data-scroll="s-mer">Mer teori</a>`:""}${t.bok?` · <a href="#/teori/${id}" data-scroll="s-bok">Fra læreboka</a>`:""} · <a href="#/teori/${id}" data-scroll="s-pseudo">Pseudokode</a> · <a href="#/teori/${id}" data-scroll="s-tid">Kjøretid</a>${t.pugg?` · <a href="#/teori/${id}" data-scroll="s-pugg">Må kunne</a>`:""} · <a href="#/teori/${id}" data-scroll="s-feil">Vanlige feil</a> · <a href="#/teori/${id}" data-scroll="s-eks">Eksempel</a>${t.eksamen?` · <a href="#/teori/${id}" data-scroll="s-eksq">Typiske eksamensspørsmål</a>`:""} · <a href="#/teori/${id}" data-scroll="s-oppg">Eksamensoppgaver</a> · <a href="#/teori/${id}" data-scroll="s-quiz">Quiz</a></details>
   <div class="goal"><b>Læringsmål</b> (fritt etter pensumheftet)<ul>${t.maal.map(m=>`<li>${m}</li>`).join("")}</ul></div>
   <h2 id="s-ide">Idé</h2>${t.ide}
   ${t.mer?`<h2 id="s-mer">Mer teori</h2><div class="mer">${t.mer}</div>`:""}
+  ${t.bok?`<h2 id="s-bok">Fra læreboka</h2><p class="muted small">CLRS 4. utg., delkapitlene i pensum. Teoremnumrene er bokas.</p><div class="mer">${t.bok}</div>`:""}
   <h2 id="s-pseudo">Pseudokode</h2><pre>${esc(t.pseudo)}</pre>
   <h2 id="s-tid">Kjøretid</h2><div class="tablewrap">${t.tid}</div>
   ${t.pugg?`<h2 id="s-pugg">Må kunne</h2><div class="goal"><ul>${t.pugg.map(p=>`<li>${p}</li>`).join("")}</ul></div>`:""}
@@ -420,7 +421,7 @@ function bindPage(){
 // ---------- søk ----------
 let INDEKS = null;
 const lagIndeks = () => [
-  ...TEMA.map(t => ({h:`#/teori/${t.id}`, t:`${t.id} ${t.tittel}`, s:"Teori", x:strip(t.tittel+" "+t.kort+" "+(t.ide||"")+" "+(t.pseudo||"")+" "+(t.mer||"")+" "+(t.pugg||[]).join(" ")+" "+(t.eksamen||[]).flat().join(" ")).toLowerCase()})),
+  ...TEMA.map(t => ({h:`#/teori/${t.id}`, t:`${t.id} ${t.tittel}`, s:"Teori", x:strip(t.tittel+" "+t.kort+" "+(t.ide||"")+" "+(t.pseudo||"")+" "+(t.mer||"")+" "+(t.bok||"")+" "+(t.pugg||[]).join(" ")+" "+(t.eksamen||[]).flat().join(" ")).toLowerCase()})),
   ...QUIZ.map(q => ({h:`#/teori/${q.t}`, t:strip(q.sp).slice(0,90), s:`Quiz, ${q.t}`, x:strip(q.sp+" "+q.a.map(a=>a[0]+" "+a[2]).join(" ")).toLowerCase()})),
   ...EKSAMENER.flatMap(e => e.o.map(o => ({h:`#/oppgaver/${e.id}`, t:`${e.navn}, oppg. ${o[0]}: ${o[3]}`, s:"Eksamensoppgave", x:(o[3]+" "+temaById[o[1]].tittel).toLowerCase()}))),
   {h:"#/formelark", t:"Formelark", s:"Side", x:strip(FORMELARK).toLowerCase()},
