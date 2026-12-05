@@ -355,21 +355,27 @@ function ordliste(){ return `<h1>Ordliste</h1><div class="note"><b>Ikke laget en
 function kilder(){
   return `<h1>Kilder og «ikke lest»</h1>
   <div class="card"><h3 style="margin-top:0">Brukt</h3><ul>
-  <li><a href="https://algdat.idi.ntnu.no/pensumhefte.pdf" target="_blank" rel="noopener">Pensumhefte 2026</a> (M. L. Hetland): pensum, læringsmål og eksamensinformasjon</li>
+  <li><a href="https://algdat.idi.ntnu.no/pensumhefte.pdf" target="_blank" rel="noopener">Pensumhefte 2026</a> (M. L. Hetland): pensumliste, læringsmål og eksamensinformasjon. Appendiksene er ikke lest (se under).</li>
+  <li><a href="https://algdat.idi.ntnu.no/forelesn.html" target="_blank" rel="noopener">Lysarkene</a> for forelesning 1 og 3–14 (forelesning 2a/2b er støttelitteratur)</li>
+  <li>Cormen mfl., <i>Introduction to Algorithms</i>, 4. utg.: delkapitlene i pensum er slått opp i boka. Det som står under «Fra læreboka», er hentet derfra. Annen teori og kjøretidene ble skrevet før boka var tilgjengelig, og er bare stikkprøvd mot den.</li>
+  <li><a href="https://algdat.idi.ntnu.no/%C3%B8vinger.html" target="_blank" rel="noopener">Øvingssiden</a> og øvingene 1–13 i INGInious: teorispørsmålene er lest (ingenting levert) og brukt til «Fra øvingene» og 58 egne quizspørsmål</li>
+  <li><a href="https://algdat.idi.ntnu.no/faq/" target="_blank" rel="noopener">FAQ på fagsiden</a>: rådene om eksamen</li>
   <li><a href="https://algdat.idi.ntnu.no/eksamen.html" target="_blank" rel="noopener">Fagsidens eksamensside</a>: gamle eksamener og «ingen programmering»</li>
+  <li>Oppgaver og løsningsforslag for ${EKSAMENER.map(e=>e.navn.toLowerCase()).join(", ")}</li>
   <li><a href="https://www.ntnu.no/studier/emner/TDT4120#tab=omEksamen" target="_blank" rel="noopener">Emnesiden</a>: dato, varighet og hjelpemiddelkode</li>
   <li><a href="https://i.ntnu.no/wiki/-/wiki/English/Permitted+examination+aids" target="_blank" rel="noopener">NTNU: hjelpemiddelkoder</a> (E = ingen hjelpemidler)</li>
-  <li>Løsningsforslag for ${EKSAMENER.map(e=>e.navn.toLowerCase()).join(", ")}</li>
   <li>Kunngjøringer i Canvas (bare for å sjekke at eksamensformen ikke er endret, ikke gjengitt her)</li>
-  <li>Cormen mfl., <i>Introduction to Algorithms</i>, 4. utg., fra hukommelsen for standardresultater. Kjøretidene er standard, men sjekk boka ved tvil.</li></ul></div>
-  <div class="card"><h3 style="margin-top:0">Ikke lest / ikke brukt ennå</h3><ul>
-  <li>Selve læreboka (ikke slått opp side for side)</li>
-  <li>Forelesningsvideoer (Panopto). Lysarkene er lest.</li>
+  <li>Kompendiet til M. H. Haugum (2018) er bare skummet. Det bygger på 3. utgave av boka og et eldre pensum, og er ikke brukt som kilde.</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Ikke lest / ikke brukt</h3><ul>
+  <li>Appendiksene B–F i pensumheftet (blant annet B.2 om optimering og søk, som øving 13 viser til)</li>
+  <li>Læringsmålene for hver forelesning er ikke sjekket punkt for punkt mot siden</li>
+  <li>Forelesningsvideoer (Panopto)</li>
   <li>Problemløsningsguiden</li>
-  <li>De lange FAQ-forklaringene til gamle eksamener (bare eksamensrådene er brukt)</li>
+  <li>De lange FAQ-forklaringene til gamle eksamensoppgaver</li>
   <li>Eksamener eldre enn 2018, og 2020–2022 utenom desember 2022</li>
-  <li>Selve øvingsoppgavene i INGInious (bare temaplanen på øvingssiden)</li></ul></div>
-  <div class="card"><h3 style="margin-top:0">Om fasit og usikkerhet</h3><p>Alle quizsvar er kontrollert mot læreboka eller løsningsforslagene. Der noe er usikkert står det i en gul boks. Finner du en feil, stol på boka og løsningsforslaget.</p></div>
+  <li>Programmerings- og refleksjonsoppgavene i INGInious, og spørsmål som bygger på figurer</li>
+  <li>Løsningsforslagene til øvingene (ligger i Canvas)</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Om fasit og usikkerhet</h3><p>Fasit i quizen er sjekket mot læreboka, løsningsforslagene eller lysarkene, eller regnet ut på nytt. Der noe er usikkert, står det i en gul boks. Finner du en feil, stol på boka og løsningsforslaget.</p></div>
   <p class="small muted">Laget som egen studieressurs. Ikke offisielt fra emnet. ${VERSJON}.</p>`;
 }
 function ikkeFunnet(){ return `<h1>Fant ikke siden</h1><p><a href="#/">Til oversikten</a></p>`; }
