@@ -1,6 +1,6 @@
 # tdt4120-eksamensoving
 
-Eksamensøving for **TDT4120 Algoritmer og datastrukturer** (NTNU, høst 2026, eksamen 09.12.2026).
+Eksamensøving for **TDT4120 Algoritmer og datastrukturer** (NTNU, høst 2026).
 
 **Nettside:** https://syverl.github.io/tdt4120-eksamensoving/ (GitHub Pages fra `main`, rot)
 
