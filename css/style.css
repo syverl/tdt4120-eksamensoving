@@ -141,5 +141,6 @@ details.toc summary{cursor:pointer;font-weight:600}
   .stats{border-left:0;border-top:3px solid var(--line);padding:1rem 0 0}
   main{padding:1.2rem 1rem 4rem}
   .bar{grid-template-columns:110px 1fr 40px}
+  .chip{white-space:normal;max-width:100%}
 }
 @media print{.top,.side{display:none}.wrap{display:block}}
