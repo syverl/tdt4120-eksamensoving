@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDT4120 eksamensøving</title>
+<meta name="description" content="Eksamensøving for TDT4120 Algoritmer og datastrukturer ved NTNU: teori, quiz, formelark, eksamensanalyse og øvingsplan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f4a8a'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='12' font-weight='700' fill='white' text-anchor='middle'%3EAD%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn menubtn" id="meny" aria-label="Meny">☰</button>
+  <a class="brand" href="#/" aria-label="TDT4120 – til forsiden"><span class="logo">AD</span>TDT4120</a>
+  <nav class="topnav">
+    <a href="#/">Oversikt</a><a href="#/arena">Øvingsarena</a><a href="#/teori">Teori</a><a href="#/eksamen">Eksamen</a><a href="#/formelark">Formelark</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="search"><input id="sok" type="search" placeholder="Søk" aria-label="Søk i teori, quiz og oppgaver" autocomplete="off"><div class="hits" id="hits"></div></div>
+  <button class="iconbtn" id="tema" aria-label="Bytt mellom lys og mørk modus">◐</button>
+</header>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Sidemeny"></nav>
+  <main id="main"></main>
+</div>
+<script src="js/data-teori.js"></script>
+<script src="js/data-quiz.js"></script>
+<script src="js/data-eksamen.js"></script>
+<script src="js/data-plan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
