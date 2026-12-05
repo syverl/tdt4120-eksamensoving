@@ -58,7 +58,7 @@ mer:`<h3>Lister, stakker og køer</h3>
 </ul>
 <h3>Hashing</h3>
 <p><b>Direkte adressering</b> gir Θ(1) for alt, men bruker Θ(|U|) minne. Hashtabellen bruker Θ(m) plasser og hashfunksjonen h: U → {0, …, m − 1}.</p>
-<p>Med <b>kjeding</b> og antakelsen om enkel uniform hashing er forventet tid for både mislykket og vellykket søk Θ(1 + α), der α = n/m. Hvis m vokser i takt med n (α = O(1)), er alle operasjoner forventet Θ(1). Verste tilfelle er fortsatt Θ(n): alle nøkler i samme liste.</p>
+<p>Med <b>kjeding</b> og antakelsen om uavhengig uniform hashing er forventet tid for både mislykket og vellykket søk Θ(1 + α), der α = n/m. Hvis m vokser i takt med n (α = O(1)), er alle operasjoner forventet Θ(1). Verste tilfelle er fortsatt Θ(n): alle nøkler i samme liste.</p>
 <p>En god hashfunksjon sprer nøklene jevnt og bruker <i>hele</i> nøkkelen. Divisjonsmetoden k mod m er dårlig hvis m = 2ᵖ, for da ser den bare på de p laveste bitene. Vurderingsoppgaver handler ofte om dette (2024).</p>
 <h3>Dynamiske tabeller og amortisert analyse</h3>
 <p>Når tabellen er full, lag en ny med dobbel størrelse og kopier. Én innsetting kan koste Θ(n), men n innsettinger koster til sammen under 3n. Det gir <b>amortisert</b> Θ(1) per innsetting. Amortisert betyr gjennomsnitt over en <i>sekvens</i> i verste tilfelle, ikke snitt over tilfeldige input. Øker du størrelsen med en konstant i stedet for å doble, blir det Θ(n) amortisert.</p>`,
