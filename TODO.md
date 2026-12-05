@@ -1,0 +1,28 @@
+# TODO
+
+Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
+
+## Versjon 1 (05.12) – ferdig
+- [x] Oppsett som ligner TTK4155-siden: toppmeny, sidemeny, mestringskart, mørk modus, søk, mobilmeny
+- [x] Pensum, eksamensform og hjelpemidler
+- [x] Eksamensanalyse av 7 eksamener (2022-des til 2026-aug), per tema og oppgavetype
+- [x] Teori og quiz for T01, T03, T04, T05, T06, T08, T09, T10, T11, T12, T13 (71 spørsmål, forklaring på hvert alternativ)
+- [x] Formelark med kjøretider
+- [x] Øvingsplan 05.12–09.12 med avkrysning
+- [x] Gamle eksamensoppgaver: lenker og egen oppgaveoversikt
+- [x] Fremdrift lagret i localStorage (quiz, plan, «lest»)
+
+## Neste (i denne rekkefølgen)
+- [ ] Resten av pensum: T02 datastrukturer/hashing, T07 grådighet (Huffman!), T14 stabil matching
+- [ ] Oppgavegeneratorer: masterteoremet, Dijkstra/Bellman-Ford-sporing, restnett, Radix/Counting-sporing, heap-operasjoner
+- [ ] Eksamenssimulator (20 × 5 %, 4 t, trukket fra bank + generatorer)
+- [ ] Visualiseringer: BFS/DFS, Dijkstra, Kruskal/Prim, flyt
+- [ ] Bedre fremdriftsside (per dag, svake temaer)
+- [ ] Ordliste (norsk–engelsk)
+
+## Droppet
+- Kodearena: eksamen har ikke programmering (fagsiden).
+
+## Usikkert / sjekk
+- Vekter for 2025-aug, 2024-aug og 2022-des er antatt like.
+- Stabil matching sin plass i pensumheftet (kap. 25) er uklar, men temaet kommer ofte på eksamen.
