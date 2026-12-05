@@ -25,9 +25,15 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 ## Versjon 5 (05.12) – ferdig
 - [x] Visualiseringer (js/vis.js): BFS, DFS, Dijkstra, Prim, Kruskal, Build-Max-Heap og Edmonds-Karp (med min-snitt), steg for steg, med «Nye tall»
 
-## Neste (i denne rekkefølgen)
-- [ ] Bedre fremdriftsside (per dag, svake temaer)
-- [ ] Ordliste (norsk–engelsk)
+## Versjon 6 (05.12) – ferdig
+- [x] Fremdrift (js/ekstra.js): mestring per tema, «Anbefalt nå» vektet etter eksamensandel, eksport/import/nullstilling
+- [x] Ordliste norsk–engelsk (76 begreper)
+- [x] Øvingsplanen bruker nå alle temaer og verktøyene
+
+## Mulige forbedringer senere
+- [ ] Flere designoppgaver i simulatoren
+- [ ] Flere generatorer (DFS-tider, LCS-tabell, Huffman-kodelengde, Gale-Shapley)
+- [ ] Lese eksamen august 2023 og eldre for flere oppgavetyper
 
 ## Droppet
 - Kodearena: eksamen har ikke programmering (fagsiden).
