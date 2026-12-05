@@ -4,7 +4,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v2 · 05.12.2026";
+const VERSJON = "v6 · 05.12.2026";
 const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
@@ -126,8 +126,8 @@ function oversikt(){
   const q = quizStat(), p = planStat();
   return `<div class="hero"><div>
   <h1>TDT4120 Algoritmer og datastrukturer – eksamensøving</h1>
-  <p class="lead">Egne oppsummeringer, quiz med forklaring på hvert svar, formelark og øvingsplan. Bygget på pensumheftet 2026 og ${EKSAMENER.length} gamle eksamener (2022–2026). Eksamen er <b>onsdag 09.12.2026 kl. 15:00</b>, 4 timer, uten hjelpemidler.</p>
-  <div class="row"><a class="btn primary" href="#/arena">Øv på oppgaver</a><a class="btn" href="#/plan">Øvingsplan</a><a class="btn" href="#/formelark">Formelark</a></div>
+  <p class="lead">Egne oppsummeringer, quiz med forklaring på hvert svar, oppgavegeneratorer, eksamenssimulator, visualiseringer, formelark og øvingsplan. Bygget på pensumheftet 2026 og ${EKSAMENER.length} gamle eksamener (2022–2026). Eksamen er <b>onsdag 09.12.2026 kl. 15:00</b>, 4 timer, uten hjelpemidler.</p>
+  <div class="row"><a class="btn primary" href="#/arena">Øv på oppgaver</a><a class="btn" href="#/eksamen">Ta en øvingseksamen</a><a class="btn" href="#/plan">Øvingsplan</a><a class="btn" href="#/formelark">Formelark</a></div>
   </div><div class="stats">
   <div><b>${dagerIgjen()}</b></div>
   <div><b>${Math.round(100*p.ferdig/p.n)} %</b> <span class="muted">av planen fullført (${p.ferdig} av ${p.n} blokker)</span></div>
