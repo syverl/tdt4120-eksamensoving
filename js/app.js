@@ -4,7 +4,8 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v1 · 05.12.2026";
+const VERSJON = "v2 · 05.12.2026";
+const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
 const KEY = "tdt4120-eksamensoving";
@@ -16,6 +17,8 @@ const temaById = Object.fromEntries(TEMA.map(t => [t.id, t]));
 const eksById = Object.fromEntries(EKSAMENER.map(e => [e.id, e]));
 const dekket = TEMA.filter(t => t.status !== "todo");
 const ikkeDekket = TEMA.filter(t => t.status === "todo");
+// Felles hjelpere for funksjonsfilene (generatorer, simulator, visualiseringer, ordliste)
+window.APP = {esc, strip, quizHTML: (q, nr, total) => quizHTML(q, nr, total), get S(){ return S; }, save: () => save(), temaById, eksById, route: () => route(), quizStat: t => quizStat(t), planStat: () => planStat()};
 
 function quizStat(tid){
   const qs = QUIZ.filter(q => !tid || q.t === tid);
@@ -34,16 +37,19 @@ function planStat(){
 }
 
 // ---------- navigasjon ----------
+// [lenke, tekst, merkelapp, EXT-rute som må finnes (ellers «kommer»)]
 const SIDER = [
   {h:null, l:[["#/","Oversikt"],["#/fremdrift","Fremdrift"],["#/plan","Øvingsplan"]]},
-  {h:"Øv", l:[["#/arena","Øvingsarena","quiz"],["#/eksamen","Eksamenssimulator","kommer"],["#/oppgaver","Gamle eksamensoppgaver"]]},
-  {h:"Slå opp", l:[["#/pensum","Pensum og eksamensformat"],["#/formelark","Formelark"],["#/ordliste","Ordliste","kommer"],["#/analyse","Eksamensanalyse"],["#/kilder","Kilder og «ikke lest»"]]}
+  {h:"Øv", l:[["#/arena","Øvingsarena","quiz"],["#/generator","Oppgavegeneratorer","nye tall","generator"],["#/eksamen","Eksamenssimulator","","eksamen"],["#/vis","Visualiseringer","steg for steg","vis"],["#/oppgaver","Gamle eksamensoppgaver"]]},
+  {h:"Slå opp", l:[["#/pensum","Pensum og eksamensformat"],["#/formelark","Formelark"],["#/ordliste","Ordliste","","ordliste"],["#/analyse","Eksamensanalyse"],["#/kilder","Kilder og «ikke lest»"]]}
 ];
+const mangler = () => [["generator","oppgavegeneratorer"],["eksamen","eksamenssimulator"],["vis","visualiseringer"],["ordliste","ordliste"]].filter(([k]) => !EXT.routes[k]).map(([,n]) => n);
 function sidebar(path){
   let h = "";
   SIDER.forEach(g => {
     if (g.h) h += `<h4>${g.h}</h4>`;
-    g.l.forEach(([href, txt, tag]) => {
+    g.l.forEach(([href, txt, tag, ext]) => {
+      if (ext && !EXT.routes[ext]) tag = "kommer";
       const on = ("#"+path) === href || (href === "#/" && path === "/");
       h += `<a href="${href}" class="${on?"on":""}">${txt}${tag?`<span class="tag">${tag}</span>`:""}</a>`;
     });
@@ -128,7 +134,8 @@ function oversikt(){
   <div><b>${q.svart}</b> <span class="muted">av ${q.n} quizspørsmål besvart, ${q.svart?Math.round(100*q.riktig/q.svart):0} % riktig</span></div>
   </div></div>
   <div class="card"><h2 style="margin-top:0">Mestringskart</h2><p class="muted small">Én rute per tema. Fargen viser quizresultatet ditt: grønn ≥ 80 %, gul ≥ 50 %, rød under. Stiplet betyr at temaet ikke er dekket ennå.</p>${mestringskart()}</div>
-  <div class="note"><b>Versjon 1.</b> Dekket: ${dekket.length} av ${TEMA.length} temaer. <b>Ikke dekket ennå:</b> ${ikkeDekket.map(t=>`${t.id} ${t.tittel}`).join(", ")}. Mangler også: oppgavegeneratorer, eksamenssimulator, visualiseringer og ordliste. Bruk gamle eksamener for temaene som mangler.</div>
+  ${(() => { const m = mangler(); if (!ikkeDekket.length && !m.length) return `<div class="goal"><b>Alt er på plass:</b> alle ${TEMA.length} temaer har teori og quiz.</div>`;
+    return `<div class="note"><b>Status:</b> ${dekket.length} av ${TEMA.length} temaer har teori og quiz.${ikkeDekket.length ? ` <b>Ikke dekket ennå:</b> ${ikkeDekket.map(t=>`${t.id} ${t.tittel}`).join(", ")}.` : ""}${m.length ? ` <b>Kommer:</b> ${m.join(", ")}.` : ""}</div>`; })()}
   <div class="card"><h3 style="margin-top:0">Slik ser eksamen ut</h3>
   <p>De siste ordinære eksamenene har hatt omtrent <b>20 oppgaver à 5 %</b>. De første 15 er korte (kjøretid, begreper, sporing og rekurrenser), de siste 3–5 er design- og reduksjonsoppgaver. Ingen programmering. Se <a href="#/analyse">eksamensanalysen</a>.</p></div>`;
 }
@@ -161,7 +168,7 @@ function arena(){
   const vis = f.enkelt ? [QUIZ.find(q=>q.id===f.enkelt)] : qs.slice(f.side*per, f.side*per+per);
   const opt = (v, txt, cur) => `<option value="${v}" ${cur==v?"selected":""}>${txt}</option>`;
   return `<h1>Øvingsarena</h1><p class="lead">${QUIZ.length} flervalgsspørsmål om ${dekket.length} temaer. Hvert svaralternativ har en forklaring, også de gale. Svarene lagres i nettleseren.</p>
-  <div class="note small">Oppgavegeneratorer (nye tall hver gang for rekurrenser, sporing av Dijkstra og liknende) <b>kommer i neste versjon</b>.</div>
+  ${EXT.routes.generator ? `<div class="goal small">Vil du ha nye tall hver gang? Prøv <a href="#/generator">oppgavegeneratorene</a> (rekurrenser, sporing av Dijkstra og liknende).</div>` : `<div class="note small">Oppgavegeneratorer (nye tall hver gang) <b>kommer snart</b>.</div>`}
   <div class="filters card">
    <label>Tema<select id="f-tema">${opt("","Alle",f.tema)}${dekket.map(t=>opt(t.id,`${t.id} ${t.tittel}`,f.tema)).join("")}</select></label>
    <label>Nivå<select id="f-niva">${opt("","Alle",f.niva)}${opt(1,"Grunnleggende",f.niva)}${opt(2,"Middels",f.niva)}${opt(3,"Eksamensnivå",f.niva)}</select></label>
@@ -173,7 +180,7 @@ function arena(){
   ${!f.enkelt && sider>1 ? `<div class="row"><button class="btn" id="forrige" ${f.side?"":"disabled"}>← Forrige</button><button class="btn" id="neste" ${f.side<sider-1?"":"disabled"}>Neste →</button></div>`:""}`;
 }
 function eksamenSim(){
-  return `<h1>Eksamenssimulator</h1><div class="note"><b>Ikke laget ennå.</b> Kommer etter versjon 1. Til da: ta en hel gammel eksamen på tid (4 timer, ingen hjelpemidler) fra <a href="#/oppgaver">Gamle eksamensoppgaver</a>, og rett deg selv med løsningsforslaget.</div>`;
+  return `<h1>Eksamenssimulator</h1><div class="note"><b>Ikke laget ennå.</b> Kommer snart. Til da: ta en hel gammel eksamen på tid (4 timer, ingen hjelpemidler) fra <a href="#/oppgaver">Gamle eksamensoppgaver</a>, og rett deg selv med løsningsforslaget.</div>`;
 }
 function oppgaver(id){
   if (id && eksById[id]) {
@@ -368,7 +375,8 @@ function route(){
   const [path] = hash.split("?");
   const parts = path.split("/").filter(Boolean);
   let html;
-  switch (parts[0]) {
+  if (parts[0] && EXT.routes[parts[0]]) html = EXT.routes[parts[0]](parts);
+  else switch (parts[0]) {
     case undefined: html = oversikt(); break;
     case "fremdrift": html = fremdrift(); break;
     case "plan": html = plan(); break;
@@ -389,6 +397,7 @@ function route(){
   document.title = (tittel && path !== "/" ? tittel.textContent + " · " : "") + "TDT4120 eksamensøving";
   window.scrollTo(0, 0);
   bindPage();
+  if (parts[0] && EXT.bind[parts[0]]) EXT.bind[parts[0]](parts);
 }
 function bindPage(){
   document.querySelectorAll("[data-plan]").forEach(c => c.addEventListener("change", () => { S.plan[c.dataset.plan] = c.checked; save(); route(); }));
@@ -406,19 +415,22 @@ function bindPage(){
 }
 
 // ---------- søk ----------
-const INDEKS = [
+let INDEKS = null;
+const lagIndeks = () => [
   ...TEMA.map(t => ({h:`#/teori/${t.id}`, t:`${t.id} ${t.tittel}`, s:"Teori", x:(t.tittel+" "+t.kort+" "+(t.ide||"")+" "+(t.pseudo||"")).toLowerCase()})),
   ...QUIZ.map(q => ({h:`#/teori/${q.t}`, t:strip(q.sp).slice(0,90), s:`Quiz, ${q.t}`, x:strip(q.sp+" "+q.a.map(a=>a[0]+" "+a[2]).join(" ")).toLowerCase()})),
   ...EKSAMENER.flatMap(e => e.o.map(o => ({h:`#/oppgaver/${e.id}`, t:`${e.navn}, oppg. ${o[0]}: ${o[3]}`, s:"Eksamensoppgave", x:(o[3]+" "+temaById[o[1]].tittel).toLowerCase()}))),
   {h:"#/formelark", t:"Formelark", s:"Side", x:strip(FORMELARK).toLowerCase()},
   {h:"#/analyse", t:"Eksamensanalyse", s:"Side", x:"eksamensanalyse temaer poeng oppgavetyper"},
   {h:"#/pensum", t:"Pensum og eksamensformat", s:"Side", x:"pensum eksamen hjelpemidler dato inspera kode e"},
-  {h:"#/plan", t:"Øvingsplan", s:"Side", x:"øvingsplan plan dager"}
+  {h:"#/plan", t:"Øvingsplan", s:"Side", x:"øvingsplan plan dager"},
+  ...EXT.search
 ];
 const sInput = $("#sok"), hits = $("#hits");
 sInput.addEventListener("input", () => {
   const q = sInput.value.trim().toLowerCase();
   if (q.length < 2) { hits.style.display = "none"; return; }
+  if (!INDEKS) INDEKS = lagIndeks();
   const ord = q.split(/\s+/);
   const res = INDEKS.filter(i => ord.every(o => i.x.includes(o) || i.t.toLowerCase().includes(o))).slice(0, 12);
   hits.innerHTML = res.length ? res.map(r => `<a href="${r.h}">${esc(r.t)}<small>${r.s}</small></a>`).join("") : '<a>Ingen treff</a>';
