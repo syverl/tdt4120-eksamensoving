@@ -36,11 +36,19 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Eksamensråd fra FAQ-en på teorisiden
 - [x] 3 eksamener til i analysen og oppgaveoversikten (10 totalt, 2018–2026)
 
+## Versjon 8 (05.12) – ferdig
+- [x] «Fra læreboka» på alle 14 temaer (js/data-teori-4.js), sjekket mot CLRS 4. utg.: teoremer, lemmaer og detaljer fra delkapitlene i pensum
+- [x] Rettet hashing-begrep til «uavhengig uniform hashing» (4. utg.) og fjernet perfekt hashing (ikke i 4. utg.)
+- [x] «Fra øvingene» på alle temaer og 58 nye quizspørsmål bygget på øvingene i INGInious (js/data-ovinger.js), 149 spørsmål totalt
+- [x] Stabil matching plassert under F7 (øving 7 viser til CLRS 25.2)
+- Kompendiet (Haugum 2018) bygger på 3. utg. og et eldre pensum. Det er bare skummet, ikke brukt som kilde.
+
 ## Mulige forbedringer senere
 - [ ] Flere designoppgaver i simulatoren
 - [ ] Flere generatorer (DFS-tider, LCS-tabell, Huffman-kodelengde, Gale-Shapley)
 - [ ] Lese eksamener eldre enn 2018
-- [ ] Lage quizspørsmål av de nye eksamensspørsmålene
+- [ ] Lage quizspørsmål av de typiske eksamensspørsmålene
+- [ ] Pensumheftets appendikser (B–F) er ikke lest
 
 ## Droppet
 - Kodearena: eksamen har ikke programmering (fagsiden).
@@ -48,4 +56,4 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 ## Usikkert / sjekk
 - Vekter for 2025-aug, 2024-aug, 2023-aug, 2022-des, 2019-nov og 2018-des er antatt like.
 - 2018-des oppg. 17 (rekursiv «Beta»): oppsummeringen av løsningsforslaget var uklar, så svaret er ikke gjengitt.
-- Stabil matching sin plass i pensumheftet (kap. 25) er uklar, men temaet kommer ofte på eksamen.
+- Stabil matching: øving 7 viser til CLRS 25.2, så temaet hører til F7.
