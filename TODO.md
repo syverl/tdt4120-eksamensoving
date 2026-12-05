@@ -22,8 +22,10 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 ## Versjon 4 (05.12) – ferdig
 - [x] Eksamenssimulator (js/sim.js): full (20 × 5 %, 4 t) og kort (10 × 10 %, 2 t), trukket fra banken og generatorene etter eksamensanalysen, 7 egne designoppgaver med rettenøkkel, historikk
 
+## Versjon 5 (05.12) – ferdig
+- [x] Visualiseringer (js/vis.js): BFS, DFS, Dijkstra, Prim, Kruskal, Build-Max-Heap og Edmonds-Karp (med min-snitt), steg for steg, med «Nye tall»
+
 ## Neste (i denne rekkefølgen)
-- [ ] Visualiseringer: BFS/DFS, Dijkstra, Kruskal/Prim, flyt
 - [ ] Bedre fremdriftsside (per dag, svake temaer)
 - [ ] Ordliste (norsk–engelsk)
 
