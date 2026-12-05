@@ -12,8 +12,11 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Gamle eksamensoppgaver: lenker og egen oppgaveoversikt
 - [x] Fremdrift lagret i localStorage (quiz, plan, «lest»)
 
+## Versjon 2 (05.12) – ferdig
+- [x] Resten av pensum: T02 datastrukturer/hashing, T07 grådighet (Huffman), T14 stabil matching (91 spørsmål totalt)
+- [x] app.js med utvidelsespunkter (EXT/APP), så nye funksjoner kan ligge i egne filer
+
 ## Neste (i denne rekkefølgen)
-- [ ] Resten av pensum: T02 datastrukturer/hashing, T07 grådighet (Huffman!), T14 stabil matching
 - [ ] Oppgavegeneratorer: masterteoremet, Dijkstra/Bellman-Ford-sporing, restnett, Radix/Counting-sporing, heap-operasjoner
 - [ ] Eksamenssimulator (20 × 5 %, 4 t, trukket fra bank + generatorer)
 - [ ] Visualiseringer: BFS/DFS, Dijkstra, Kruskal/Prim, flyt
