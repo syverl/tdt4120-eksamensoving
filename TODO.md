@@ -19,8 +19,10 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 ## Versjon 3 (05.12) – ferdig
 - [x] 11 oppgavegeneratorer (js/gen.js): masterteoremet, løkker, Radix, Build-Max-Heap, Huffman, topologisk sortering, Dijkstra, Bellman-Ford, Floyd-Warshall, restkapasitet, maks flyt. Fasit regnes ut av koden og er stresstestet (3000 runder per generator).
 
+## Versjon 4 (05.12) – ferdig
+- [x] Eksamenssimulator (js/sim.js): full (20 × 5 %, 4 t) og kort (10 × 10 %, 2 t), trukket fra banken og generatorene etter eksamensanalysen, 7 egne designoppgaver med rettenøkkel, historikk
+
 ## Neste (i denne rekkefølgen)
-- [ ] Eksamenssimulator (20 × 5 %, 4 t, trukket fra bank + generatorer)
 - [ ] Visualiseringer: BFS/DFS, Dijkstra, Kruskal/Prim, flyt
 - [ ] Bedre fremdriftsside (per dag, svake temaer)
 - [ ] Ordliste (norsk–engelsk)
