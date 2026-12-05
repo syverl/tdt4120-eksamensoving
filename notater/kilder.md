@@ -22,14 +22,26 @@ F11 APSP: 23.2. Floyd-Warshall, Transitive-Closure (+ Slow-APSP dukker opp på e
 F12 Maks flyt: 24. Restnett, Ford-Fulkerson, Edmonds-Karp, min-snitt, bipartitt matching, heltallsteoremet
 F13 NP-kompletthet: 34.1–34.3
 F14 NP-komplette problemer: 34.4–34.5
-(Stabil matching / Gale-Shapley dukker også opp på eksamen — trolig fra kap. 25 intro i F1.)
+(Stabil matching / Gale-Shapley: CLRS 25.2, hører til F7 ifølge øving 7.)
 
 ## Gamle eksamener (algdat.idi.ntnu.no/arkiv/AAAA.mmm.tdt4120.{oppg,losn}.no.pdf)
-Analysert: 2026 aug, 2025 des, 2025 aug, 2024 des, 2024 aug, 2023 des, 2022 des. Se js/data-eksamen.js.
+Analysert: 2026 aug, 2025 des, 2025 aug, 2024 des, 2024 aug, 2023 des, 2023 aug, 2022 des, 2019 nov, 2018 des. Se js/data-eksamen.js.
+
+## Lest (oppdatert 2026-12-05, v8)
+- Pensumheftet: pensumliste, læringsmål og eksamensinfo
+- Lysark F1 og F3–F14 (se notater/forelesninger.md)
+- CLRS 4. utg.: delkapitlene i pensum (brukt i js/data-teori-4.js)
+- Øvingssiden og øving 1–13 i INGInious, bare teorispørsmålene (brukt i js/data-ovinger.js)
+- FAQ på fagsiden (eksamensrådene)
+- Eksamener: 2026 aug, 2025 des, 2025 aug, 2024 des, 2024 aug, 2023 des, 2023 aug, 2022 des, 2019 nov, 2018 des
+- Kompendiet til Haugum (2018): bare skummet, bygger på 3. utg.
 
 ## Ikke lest
-- Pensumboka (CLRS) direkte
-- Eksamener 2023 aug og eldre enn 2022 des
-- Forelesningsvideoer / lysark
+- Appendiksene B–F i pensumheftet
+- Læringsmålene per forelesning er ikke sjekket punkt for punkt
+- Forelesningsvideoer (Panopto)
 - Problemløsningsguiden
-- FAQ-forklaringer for gamle eksamener
+- De lange FAQ-forklaringene til gamle eksamensoppgaver
+- Eksamener eldre enn 2018, og 2020–2022 utenom 2022 des
+- Programmerings- og refleksjonsoppgavene i INGInious, og spørsmål med figurer
+- Løsningsforslagene til øvingene (Canvas)
