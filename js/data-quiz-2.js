@@ -5,7 +5,7 @@ QUIZ.push(
 ["Når h(k₁) = h(k₂)",true,"De skal da på samme plass, og kjeding eller åpen adressering må håndtere det."],
 ["Når k₁ = k₂",false,"Like nøkler er samme nøkkel, ikke en kollisjon."],
 ["Når tabellen er full",false,"Det er overløp. Kollisjoner skjer også i nesten tomme tabeller."]]},
-{id:"T02-2",t:"T02",n:2,sp:"Hashtabell med kjeding, n elementer og m plasser, under enkel uniform hashing. Forventet tid for søk?",a:[
+{id:"T02-2",t:"T02",n:2,sp:"Hashtabell med kjeding, n elementer og m plasser, under uavhengig uniform hashing. Forventet tid for søk?",a:[
 ["Θ(1 + α), der α = n/m",true,"Θ(1) for å regne hashverdien, pluss forventet listelengde α."],
 ["Θ(1) i verste tilfelle",false,"I verste tilfelle havner alt i samme liste, og da blir det Θ(n)."],
 ["Θ(lg n)",false,"Det er et balansert søketre, ikke en hashtabell."]]},
