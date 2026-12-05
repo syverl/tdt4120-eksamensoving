@@ -3,10 +3,10 @@
 const X = {
 T02: {
 status:"v1",
-maal:["Kjenne tabeller, lenkede lister, stakker og køer (også sirkulær kø i tabell) med kjøretider","Forklare hashtabeller med kjeding, fyllingsgrad α og forventet søketid","Vurdere om en hashfunksjon er god (divisjons- og multiplikasjonsmetoden)","Vite at tabelldobling gir amortisert Θ(1) per innsetting, og at perfekt hashing gir O(1) i verste tilfelle for statiske mengder"],
+maal:["Kjenne tabeller, lenkede lister, stakker og køer (også sirkulær kø i tabell) med kjøretider","Forklare hashtabeller med kjeding, fyllingsgrad α og forventet søketid","Vurdere om en hashfunksjon er god (divisjons- og multiplikasjonsmetoden)","Vite at tabelldobling gir amortisert Θ(1) per innsetting"],
 ide:`<p>En <b>tabell</b> gir Θ(1) oppslag på indeks, men innsetting i midten koster Θ(n). En <b>lenket liste</b> gir Θ(1) innsetting og sletting når du har noden, men søk og indeksoppslag koster Θ(n).</p>
 <p><b>Stakk</b> er LIFO (Push og Pop). <b>Kø</b> er FIFO (Enqueue og Dequeue). Begge er Θ(1). En kø i en tabell brukes <i>sirkulært</i>: Q.head og Q.tail går tilbake til starten når de når enden.</p>
-<p>En <b>hashtabell</b> lagrer nøkkel k på plass h(k) i en tabell med m plasser. To nøkler <b>kolliderer</b> når h(k₁) = h(k₂). Med <b>kjeding</b> ligger alle elementer med samme hashverdi i en lenket liste. Med <b>fyllingsgrad</b> α = n/m og enkel uniform hashing tar søk forventet Θ(1 + α). I verste tilfelle havner alt i samme liste, og da blir det Θ(n).</p>
+<p>En <b>hashtabell</b> lagrer nøkkel k på plass h(k) i en tabell med m plasser. To nøkler <b>kolliderer</b> når h(k₁) = h(k₂). Med <b>kjeding</b> ligger alle elementer med samme hashverdi i en lenket liste. Med <b>fyllingsgrad</b> α = n/m og uavhengig uniform hashing tar søk forventet Θ(1 + α). I verste tilfelle havner alt i samme liste, og da blir det Θ(n).</p>
 <p><b>Divisjonsmetoden</b>: h(k) = k mod m, med m et primtall som ikke ligger nær en toerpotens. <b>Multiplikasjonsmetoden</b>: h(k) = ⌊m · (kA mod 1)⌋ for en konstant 0 &lt; A &lt; 1. En god hashfunksjon sprer nøklene jevnt over alle m plassene.</p>
 <p><b>Dynamisk tabell</b>: når tabellen er full, lag en dobbelt så stor og kopier. Én innsetting kan koste Θ(n), men n innsettinger koster Θ(n) totalt, altså <i>amortisert</i> Θ(1) per innsetting.</p>`,
 pseudo:`ENQUEUE(Q, x)                     // sirkulær kø i Q[1 : n]
@@ -29,9 +29,8 @@ tid:`<table><tr><th>Struktur / operasjon</th><th>Kjøretid</th></tr>
 <tr><td>Stakk og kø: Push, Pop, Enqueue, Dequeue</td><td>Θ(1)</td></tr>
 <tr><td>Hashing med kjeding: søk (forventet) · verste</td><td>Θ(1 + α) · Θ(n)</td></tr>
 <tr><td>Hashing med kjeding: innsetting</td><td>Θ(1)</td></tr>
-<tr><td>Dynamisk tabell med dobling: innsetting</td><td>amortisert Θ(1), én enkelt Θ(n)</td></tr>
-<tr><td>Perfekt hashing (statisk mengde): søk</td><td>O(1) i verste tilfelle</td></tr></table>`,
-feil:["Å si at hashtabell-søk er Θ(1) i verste tilfelle. Det er forventet tid. Verste tilfelle er Θ(n), unntatt med perfekt hashing for statiske mengder.","Å velge m som en toerpotens med divisjonsmetoden. Da avhenger h(k) bare av de laveste bitene i k.","Å blande amortisert og forventet tid. Amortisert er et garantert gjennomsnitt over en sekvens operasjoner, mens forventet er gjennomsnitt over tilfeldighet.","Å glemme at køen i en tabell går rundt. Q.tail settes til 1 når den når Q.size."],
+<tr><td>Dynamisk tabell med dobling: innsetting</td><td>amortisert Θ(1), én enkelt Θ(n)</td></tr></table>`,
+feil:["Å si at hashtabell-søk er Θ(1) i verste tilfelle. Det er forventet tid. Verste tilfelle er Θ(n).","Å velge m som en toerpotens med divisjonsmetoden. Da avhenger h(k) bare av de laveste bitene i k.","Å blande amortisert og forventet tid. Amortisert er et garantert gjennomsnitt over en sekvens operasjoner, mens forventet er gjennomsnitt over tilfeldighet.","Å glemme at køen i en tabell går rundt. Q.tail settes til 1 når den når Q.size."],
 eks:`<p><b>Oppgave:</b> Er h(k) = min{m, 2ᵏ} en god hashfunksjon for heltall k ≥ 0?</p>
 <p><b>Løsning:</b> Nei. Allerede for k ≥ lg m er 2ᵏ ≥ m, så alle slike nøkler havner på plass m og kolliderer. Bare omtrent lg m plasser blir brukt, og søk blir Θ(n) i praksis.</p>`,
 usikker:"Pensumheftet regner F2a som støttelitteratur, men tabeller, køer og hashing har kommet på flere eksamener (2022–2025)."
