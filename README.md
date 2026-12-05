@@ -4,9 +4,10 @@ Eksamensøving for **TDT4120 Algoritmer og datastrukturer** (NTNU, høst 2026, e
 
 **Nettside:** https://syverl.github.io/tdt4120-eksamensoving/ (GitHub Pages fra `main`, rot)
 
-Innhold: teori per tema (idé, pseudokode, kjøretid, vanlige feil, eksempel), quiz med forklaring på hvert svar, eksamensanalyse, formelark, øvingsplan og oversikt over gamle eksamener. Ren statisk side uten byggesteg. Fremdriften lagres i nettleseren.
+Innhold: teori for alle 14 temaer (idé, pseudokode, kjøretid, vanlige feil, eksempel), 91 quizspørsmål med forklaring på hvert svar, 11 oppgavegeneratorer, eksamenssimulator, visualiseringer, eksamensanalyse, formelark, ordliste, øvingsplan og oversikt over gamle eksamener. Ren statisk side uten byggesteg. Fremdriften lagres i nettleseren.
 
 - `js/data-*.js`: innhold (teori, quiz, eksamener, plan)
+- `js/gen.js`, `js/sim.js`, `js/vis.js`, `js/ekstra.js`: generatorer, simulator, visualiseringer, fremdrift og ordliste
 - `js/app.js`: ruting og visning
 - `notater/`: arbeidsnotater (Canvas-notater ligger i `notater/privat/` og er utelatt fra Git)
 - `TODO.md`: status og neste steg
