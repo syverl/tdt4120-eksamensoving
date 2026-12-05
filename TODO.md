@@ -16,8 +16,10 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Resten av pensum: T02 datastrukturer/hashing, T07 grådighet (Huffman), T14 stabil matching (91 spørsmål totalt)
 - [x] app.js med utvidelsespunkter (EXT/APP), så nye funksjoner kan ligge i egne filer
 
+## Versjon 3 (05.12) – ferdig
+- [x] 11 oppgavegeneratorer (js/gen.js): masterteoremet, løkker, Radix, Build-Max-Heap, Huffman, topologisk sortering, Dijkstra, Bellman-Ford, Floyd-Warshall, restkapasitet, maks flyt. Fasit regnes ut av koden og er stresstestet (3000 runder per generator).
+
 ## Neste (i denne rekkefølgen)
-- [ ] Oppgavegeneratorer: masterteoremet, Dijkstra/Bellman-Ford-sporing, restnett, Radix/Counting-sporing, heap-operasjoner
 - [ ] Eksamenssimulator (20 × 5 %, 4 t, trukket fra bank + generatorer)
 - [ ] Visualiseringer: BFS/DFS, Dijkstra, Kruskal/Prim, flyt
 - [ ] Bedre fremdriftsside (per dag, svake temaer)
