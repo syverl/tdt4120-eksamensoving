@@ -30,14 +30,22 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Ordliste norsk–engelsk (76 begreper)
 - [x] Øvingsplanen bruker nå alle temaer og verktøyene
 
+## Versjon 7 (05.12) – ferdig
+- [x] Ny gjennomgang av fagsiden: lysark F1–F14, øvingssiden (temaplan), FAQ (eksamensråd), eksamenene 2023-aug, 2019-nov og 2018-des. Notater i notater/forelesninger.md.
+- [x] Mer teori på alle 14 temaer (js/data-teori-3.js): «Mer teori», «Må kunne»-liste og typiske eksamensspørsmål med svar
+- [x] Eksamensråd fra FAQ-en på teorisiden
+- [x] 3 eksamener til i analysen og oppgaveoversikten (10 totalt, 2018–2026)
+
 ## Mulige forbedringer senere
 - [ ] Flere designoppgaver i simulatoren
 - [ ] Flere generatorer (DFS-tider, LCS-tabell, Huffman-kodelengde, Gale-Shapley)
-- [ ] Lese eksamen august 2023 og eldre for flere oppgavetyper
+- [ ] Lese eksamener eldre enn 2018
+- [ ] Lage quizspørsmål av de nye eksamensspørsmålene
 
 ## Droppet
 - Kodearena: eksamen har ikke programmering (fagsiden).
 
 ## Usikkert / sjekk
-- Vekter for 2025-aug, 2024-aug og 2022-des er antatt like.
+- Vekter for 2025-aug, 2024-aug, 2023-aug, 2022-des, 2019-nov og 2018-des er antatt like.
+- 2018-des oppg. 17 (rekursiv «Beta»): oppsummeringen av løsningsforslaget var uklar, så svaret er ikke gjengitt.
 - Stabil matching sin plass i pensumheftet (kap. 25) er uklar, men temaet kommer ofte på eksamen.
