@@ -46,26 +46,47 @@ ide:`<p>Del problemet i delproblemer, løs dem rekursivt, kombiner. Kjøretiden 
 <li>f(n) = Ω(n^(log_b a + ε)) og a·f(n/b) ≤ c·f(n) for en c &lt; 1 ⇒ T(n) = Θ(f(n))</li></ol>
 <p>Når masterteoremet ikke passer, for eksempel T(n) = T(n−1) + n eller T(n) = T(n/5) + T(4n/5) + n, bruk <b>iterasjon</b> (brett ut og summer) eller et <b>rekursjonstre</b> (summer arbeid per nivå × antall nivåer).</p>`,
 pseudo:`MERGE-SORT(A, p, r)
-1  if p ≥ r: return
-2  q = ⌊(p + r)/2⌋
-3  MERGE-SORT(A, p, q)
-4  MERGE-SORT(A, q+1, r)
-5  MERGE(A, p, q, r)          // Θ(n) fletting
+1  if p ≥ r                      // høyst ett element
+2      return
+3  q = ⌊(p + r)/2⌋
+4  MERGE-SORT(A, p, q)
+5  MERGE-SORT(A, q + 1, r)
+6  MERGE(A, p, q, r)             // Θ(n) fletting
 
-PARTITION(A, p, r)           // Lomuto, pivot = A[r]
-1  x = A[r];  i = p − 1
-2  for j = p to r − 1
-3      if A[j] ≤ x
-4          i = i + 1;  bytt A[i] og A[j]
-5  bytt A[i+1] og A[r]
-6  return i + 1
+MERGE(A, p, q, r)                 // med vaktposter ∞
+1  L = ⟨A[p..q], ∞⟩;  R = ⟨A[q+1..r], ∞⟩;  i = 1;  j = 1
+2  for k = p to r
+3      if L[i] ≤ R[j]
+4          A[k] = L[i]
+5          i = i + 1
+6      else A[k] = R[j]
+7          j = j + 1
 
-BISECT(A, p, r, v)           // binærsøk i sortert A
-1  if p > r: return NIL
-2  q = ⌊(p + r)/2⌋
-3  if v == A[q]: return q
-4  if v < A[q]: return BISECT(A, p, q−1, v)
-5  return BISECT(A, q+1, r, v)`,
+PARTITION(A, p, r)                // Lomuto, pivot = A[r]
+1  x = A[r]
+2  i = p − 1
+3  for j = p to r − 1
+4      if A[j] ≤ x
+5          i = i + 1
+6          bytt A[i] og A[j]
+7  bytt A[i + 1] og A[r]
+8  return i + 1
+
+QUICKSORT(A, p, r)
+1  if p < r
+2      q = PARTITION(A, p, r)
+3      QUICKSORT(A, p, q − 1)
+4      QUICKSORT(A, q + 1, r)
+
+BISECT(A, p, r, v)                // binærsøk i sortert A
+1  if p ≤ r
+2      q = ⌊(p + r)/2⌋
+3      if v == A[q]
+4          return q
+5      elseif v < A[q]
+6          return BISECT(A, p, q − 1, v)
+7      else return BISECT(A, q + 1, r, v)
+8  return NIL`,
 tid:`<table><tr><th>Algoritme</th><th>Beste</th><th>Gjennomsnitt</th><th>Verste</th></tr>
 <tr><td>Merge-Sort</td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(n lg n)</td></tr>
 <tr><td>Quicksort</td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(n²)</td></tr>
@@ -85,17 +106,21 @@ ide:`<p>En sammenligningssortering kan modelleres som et <b>beslutningstre</b> m
 <p>For å slå grensen må vi vite noe om nøklene. <b>Counting-Sort</b> forutsetter heltall i 0..k. <b>Radix-Sort</b> sorterer siffer for siffer, <i>minst signifikante først</i>, med en stabil sortering. <b>Bucket-Sort</b> forutsetter uniformt fordelte verdier i [0, 1).</p>
 <p><b>Stabil</b>: like nøkler beholder innbyrdes rekkefølge. Counting-Sort er stabil fordi den siste løkka går <i>baklengs</i>.</p>
 <p><b>Seleksjon</b> (finn i-te minste): Randomized-Select partisjonerer som Quicksort, men rekurserer bare på én side. Det gir forventet Θ(n). Select (median av medianer) garanterer Θ(n) i verste tilfelle.</p>`,
-pseudo:`COUNTING-SORT(A, n, k)     // A[1..n] med verdier i 0..k
-1  la B[1..n] og C[0..k] være nye tabeller, C fylt med 0
-2  for j = 1 to n:  C[A[j]] = C[A[j]] + 1
-3  for i = 1 to k:  C[i] = C[i] + C[i−1]   // C[i] = antall ≤ i
-4  for j = n downto 1                      // baklengs ⇒ stabil
-5      B[C[A[j]]] = A[j]
-6      C[A[j]] = C[A[j]] − 1
-7  return B
+pseudo:`COUNTING-SORT(A, n, k)            // A[1..n] med verdier i 0..k
+1  la B[1..n] og C[0..k] være nye tabeller
+2  for i = 0 to k
+3      C[i] = 0
+4  for j = 1 to n
+5      C[A[j]] = C[A[j]] + 1         // C[i] = antall like i
+6  for i = 1 to k
+7      C[i] = C[i] + C[i − 1]        // C[i] = antall ≤ i
+8  for j = n downto 1                // baklengs ⇒ stabil
+9      B[C[A[j]]] = A[j]
+10     C[A[j]] = C[A[j]] − 1
+11 return B
 
 RADIX-SORT(A, n, d)
-1  for i = 1 to d          // siffer 1 = minst signifikante
+1  for i = 1 to d                    // siffer 1 = minst signifikante
 2      sorter A stabilt på siffer i`,
 tid:`<table><tr><th>Algoritme</th><th>Kjøretid</th><th>Antakelse / merknad</th></tr>
 <tr><td>Counting-Sort</td><td>Θ(n + k)</td><td>heltall 0..k, stabil</td></tr>
@@ -116,21 +141,42 @@ ide:`<p>En <b>binær heap</b> er et nesten komplett binærtre lagret i en tabell
 <p><b>Max-Heapify</b> lar et element «synke» ned til riktig plass, O(lg n). <b>Build-Max-Heap</b> kaller Max-Heapify fra ⌊n/2⌋ ned til 1. De fleste nodene ligger lavt og synker kort, så summen blir O(n).</p>
 <p>Et <b>binært søketre</b> har venstre deltre ≤ x.key ≤ høyre deltre. Alle operasjoner er O(h). Inorder-gjennomgang gir nøklene sortert, Θ(n).</p>`,
 pseudo:`MAX-HEAPIFY(A, i)
-1  l = 2i;  r = 2i + 1;  størst = i
-2  if l ≤ A.heap-size and A[l] > A[størst]: størst = l
-3  if r ≤ A.heap-size and A[r] > A[størst]: størst = r
-4  if størst ≠ i
-5      bytt A[i] og A[størst]
-6      MAX-HEAPIFY(A, størst)
+1  l = LEFT(i)
+2  r = RIGHT(i)
+3  if l ≤ A.heap-size and A[l] > A[i]
+4      m = l
+5  else m = i
+6  if r ≤ A.heap-size and A[r] > A[m]
+7      m = r
+8  if m ≠ i
+9      bytt A[i] og A[m]
+10     MAX-HEAPIFY(A, m)
 
 BUILD-MAX-HEAP(A, n)
 1  A.heap-size = n
-2  for i = ⌊n/2⌋ downto 1:  MAX-HEAPIFY(A, i)
+2  for i = ⌊n/2⌋ downto 1
+3      MAX-HEAPIFY(A, i)
 
-TREE-SEARCH(x, k)
+HEAPSORT(A, n)
+1  BUILD-MAX-HEAP(A, n)
+2  for i = n downto 2
+3      bytt A[1] og A[i]
+4      A.heap-size = A.heap-size − 1
+5      MAX-HEAPIFY(A, 1)
+
+ITERATIVE-TREE-SEARCH(x, k)
 1  while x ≠ NIL and k ≠ x.key
-2      if k < x.key: x = x.left  else: x = x.right
-3  return x`,
+2      if k < x.key
+3          x = x.left
+4      else x = x.right
+5  return x
+
+TREE-SEARCH(x, k)                 // rekursiv
+1  if x == NIL or k == x.key
+2      return x
+3  if k < x.key
+4      return TREE-SEARCH(x.left, k)
+5  else return TREE-SEARCH(x.right, k)`,
 tid:`<table><tr><th>Operasjon</th><th>Kjøretid</th></tr>
 <tr><td>Max-Heapify, Insert, Extract-Max, Increase-Key</td><td>O(lg n)</td></tr>
 <tr><td>Maximum</td><td>Θ(1)</td></tr>
@@ -154,25 +200,39 @@ ide:`<p>DP er splitt og hersk der delproblemene <b>overlapper</b>. Lagre svarene
 <b>LCS:</b> c[i,j] = 0 hvis i = 0 eller j = 0; c[i−1,j−1] + 1 hvis xᵢ = yⱼ; ellers max(c[i−1,j], c[i,j−1]).<br>
 <b>0/1-ryggsekk:</b> K[i,w] = max(K[i−1,w], vᵢ + K[i−1, w−wᵢ]), der andre ledd bare gjelder når wᵢ ≤ w.</p>`,
 pseudo:`MEMOIZED-CUT-ROD(p, n)
-1  la r[0..n] være ny tabell, fylt med −∞
-2  return AUX(p, n, r)
+1  la r[0..n] være en ny tabell
+2  for i = 0 to n
+3      r[i] = −∞
+4  return MEMOIZED-CUT-ROD-AUX(p, n, r)
 
-AUX(p, n, r)
-1  if r[n] ≥ 0: return r[n]
-2  if n == 0: q = 0
-3  else q = −∞
-4      for i = 1 to n
-5          q = max(q, p[i] + AUX(p, n − i, r))
-6  r[n] = q
-7  return q
+MEMOIZED-CUT-ROD-AUX(p, n, r)
+1  if r[n] ≥ 0                   // allerede regnet ut?
+2      return r[n]
+3  if n == 0
+4      q = 0
+5  else q = −∞
+6      for i = 1 to n
+7          q = max(q, p[i] + MEMOIZED-CUT-ROD-AUX(p, n − i, r))
+8  r[n] = q
+9  return q
 
 LCS-LENGTH(X, Y, m, n)
-1  c[i,0] = 0 og c[0,j] = 0 for alle i, j
+1  la b[1..m, 1..n] og c[0..m, 0..n] være nye tabeller
 2  for i = 1 to m
-3      for j = 1 to n
-4          if X[i] == Y[j]: c[i,j] = c[i−1,j−1] + 1
-5          else c[i,j] = max(c[i−1,j], c[i,j−1])
-6  return c[m,n]`,
+3      c[i, 0] = 0
+4  for j = 0 to n
+5      c[0, j] = 0
+6  for i = 1 to m
+7      for j = 1 to n
+8          if X[i] == Y[j]
+9              c[i, j] = c[i − 1, j − 1] + 1
+10             b[i, j] = "↖"
+11         elseif c[i − 1, j] ≥ c[i, j − 1]
+12             c[i, j] = c[i − 1, j]
+13             b[i, j] = "↑"
+14         else c[i, j] = c[i, j − 1]
+15             b[i, j] = "←"
+16 return c og b`,
 tid:`<table><tr><th>Problem</th><th>Delproblemer</th><th>Kjøretid</th></tr>
 <tr><td>Stavkutting</td><td>n + 1</td><td>Θ(n²)</td></tr>
 <tr><td>LCS</td><td>(m+1)(n+1)</td><td>Θ(mn)</td></tr>
@@ -195,22 +255,56 @@ ide:`<p><b>BFS</b> bruker en FIFO-kø og finner korteste veier (antall kanter) f
 <p>En rettet graf har en sykel hvis og bare hvis DFS finner en <b>bakkant</b>. I en urettet graf finnes bare tre- og bakkanter.</p>
 <p><b>Topologisk sortering</b> (bare for DAG-er): kjør DFS og list nodene i synkende ferdigtid. <b>SCC</b>: kjør DFS på G, så DFS på Gᵀ i synkende ferdigtid. Hvert tre i andre runde er én sterkt sammenhengende komponent.</p>`,
 pseudo:`BFS(G, s)
-1  for hver u ∈ V − {s}: u.farge = HVIT; u.d = ∞; u.π = NIL
-2  s.farge = GRÅ; s.d = 0; s.π = NIL
-3  Q = ∅; ENQUEUE(Q, s)
-4  while Q ≠ ∅
-5      u = DEQUEUE(Q)
-6      for hver v ∈ G.Adj[u]
-7          if v.farge == HVIT
-8              v.farge = GRÅ; v.d = u.d + 1; v.π = u
-9              ENQUEUE(Q, v)
-10     u.farge = SVART
+1  for hver u ∈ G.V − {s}
+2      u.color = WHITE
+3      u.d = ∞
+4      u.π = NIL
+5  s.color = GRAY
+6  s.d = 0
+7  s.π = NIL
+8  Q = ∅
+9  ENQUEUE(Q, s)
+10 while Q ≠ ∅
+11     u = DEQUEUE(Q)
+12     for hver v ∈ G.Adj[u]
+13         if v.color == WHITE
+14             v.color = GRAY
+15             v.d = u.d + 1
+16             v.π = u
+17             ENQUEUE(Q, v)
+18     u.color = BLACK
+
+DFS(G)
+1  for hver u ∈ G.V
+2      u.color = WHITE
+3      u.π = NIL
+4  time = 0
+5  for hver u ∈ G.V
+6      if u.color == WHITE
+7          DFS-VISIT(G, u)
 
 DFS-VISIT(G, u)
-1  tid = tid + 1; u.d = tid; u.farge = GRÅ
-2  for hver v ∈ G.Adj[u]
-3      if v.farge == HVIT: v.π = u; DFS-VISIT(G, v)
-4  tid = tid + 1; u.f = tid; u.farge = SVART`,
+1  time = time + 1
+2  u.d = time
+3  u.color = GRAY
+4  for hver v ∈ G.Adj[u]
+5      if v.color == WHITE
+6          v.π = u
+7          DFS-VISIT(G, v)
+8  time = time + 1
+9  u.f = time
+10 u.color = BLACK
+
+TOPOLOGICAL-SORT(G)
+1  kall DFS(G) for å finne v.f for hver node v
+2  når en node er ferdig, sett den inn først i en lenket liste
+3  return den lenkede listen
+
+STRONGLY-CONNECTED-COMPONENTS(G)
+1  kall DFS(G) for å finne u.f for hver node u
+2  lag Gᵀ (alle kanter snudd)
+3  kall DFS(Gᵀ), og ta nodene i hovedløkka i synkende u.f
+4  skriv ut hvert tre i DFS-skogen fra linje 3 som én komponent`,
 tid:`<table><tr><th>Algoritme</th><th>Naboliste</th><th>Nabomatrise</th></tr>
 <tr><td>BFS, DFS</td><td>Θ(V + E)</td><td>Θ(V²)</td></tr>
 <tr><td>Topological-Sort</td><td>Θ(V + E)</td><td></td></tr>
@@ -228,24 +322,52 @@ maal:["Kjenne disjunkte mengder med skoger: Make-Set, Find-Set (stikomprimering)
 ide:`<p><b>Generic-MST</b> bygger en kantmengde A som alltid er en delmengde av et MST. En kant er <b>trygg</b> hvis den er en <i>lett kant</i> (lavest vekt) over et snitt (S, V−S) som <i>respekterer</i> A, det vil si at ingen kant i A krysser snittet.</p>
 <p><b>Kruskal</b> sorterer kantene og legger til den letteste kanten som ikke lager sykel. Sykelsjekken gjøres med disjunkte mengder. <b>Prim</b> vokser ett tre fra en rot og legger alltid til den letteste kanten ut av treet, med en min-prioritetskø over nøkkelverdier.</p>
 <p><b>Disjunkte mengder:</b> Find-Set med <i>stikomprimering</i> lar alle noder på stien peke direkte til roten. Sammen med union by rank blir m operasjoner O(m·α(n)), praktisk talt lineært.</p>`,
-pseudo:`MST-KRUSKAL(G, w)
+pseudo:`MAKE-SET(x)
+1  x.p = x
+2  x.rank = 0
+
+UNION(x, y)
+1  LINK(FIND-SET(x), FIND-SET(y))
+
+LINK(x, y)
+1  if x.rank > y.rank
+2      y.p = x
+3  else x.p = y
+4      if x.rank == y.rank
+5          y.rank = y.rank + 1
+
+FIND-SET(x)
+1  if x ≠ x.p
+2      x.p = FIND-SET(x.p)         // stikomprimering
+3  return x.p
+
+MST-KRUSKAL(G, w)
 1  A = ∅
-2  for hver v ∈ V: MAKE-SET(v)
-3  sorter E stigende etter w
-4  for hver kant (u, v) i sortert rekkefølge
-5      if FIND-SET(u) ≠ FIND-SET(v)
-6          A = A ∪ {(u, v)}
-7          UNION(u, v)
-8  return A
+2  for hver node v ∈ G.V
+3      MAKE-SET(v)
+4  la E′ være en liste med kantene i G.E
+5  sorter E′ stigende etter vekt w
+6  for hver kant (u, v) i E′, i sortert rekkefølge
+7      if FIND-SET(u) ≠ FIND-SET(v)
+8          A = A ∪ {(u, v)}
+9          UNION(u, v)
+10 return A
 
 MST-PRIM(G, w, r)
-1  for hver u ∈ V: u.key = ∞; u.π = NIL
-2  r.key = 0;  Q = alle noder (min-prioritetskø på key)
-3  while Q ≠ ∅
-4      u = EXTRACT-MIN(Q)
-5      for hver v ∈ Adj[u]
-6          if v ∈ Q and w(u, v) < v.key
-7              v.π = u;  v.key = w(u, v)     // DECREASE-KEY`,
+1  for hver u ∈ G.V
+2      u.key = ∞
+3      u.π = NIL
+4  r.key = 0
+5  Q = ∅                             // min-prioritetskø på key
+6  for hver u ∈ G.V
+7      INSERT(Q, u)
+8  while Q ≠ ∅
+9      u = EXTRACT-MIN(Q)
+10     for hver v ∈ G.Adj[u]
+11         if v ∈ Q and w(u, v) < v.key
+12             v.π = u
+13             v.key = w(u, v)
+14             DECREASE-KEY(Q, v, w(u, v))`,
 tid:`<table><tr><th>Algoritme</th><th>Kjøretid</th></tr>
 <tr><td>Kruskal</td><td>O(E lg V)</td></tr>
 <tr><td>Prim, binærheap</td><td>O(E lg V)</td></tr>
@@ -263,24 +385,47 @@ maal:["Kjenne varianter, negative sykler og korteste-vei-tre","Bruke Relax og eg
 ide:`<p>Alle algoritmene bruker <b>Relax(u, v, w)</b>: hvis v.d &gt; u.d + w(u, v), sett v.d = u.d + w(u, v) og v.π = u. Forskjellen er <i>rekkefølgen</i> kantene relakseres i.</p>
 <p><b>Sti-relaksering:</b> relakseres kantene på en korteste sti s → … → v i rekkefølge (med andre relakseringer imellom), blir v.d riktig. <b>Bellman-Ford</b> relakserer alle kanter V − 1 ganger, slik at alle stier med ≤ V − 1 kanter dekkes. En ekstra runde avslører negative sykler som kan nås fra s.</p>
 <p><b>DAG-Shortest-Paths</b> relakserer i topologisk rekkefølge, én gang per kant. <b>Dijkstra</b> er grådig: plukk noden med minst d og relakser kantene ut. Det krever ikke-negative vekter. Med en negativ kant kan en node som allerede er tatt ut, senere få et lavere estimat.</p>`,
-pseudo:`RELAX(u, v, w)
+pseudo:`INITIALIZE-SINGLE-SOURCE(G, s)
+1  for hver v ∈ G.V
+2      v.d = ∞
+3      v.π = NIL
+4  s.d = 0
+
+RELAX(u, v, w)
 1  if v.d > u.d + w(u, v)
-2      v.d = u.d + w(u, v);  v.π = u
+2      v.d = u.d + w(u, v)
+3      v.π = u
 
 BELLMAN-FORD(G, w, s)
 1  INITIALIZE-SINGLE-SOURCE(G, s)
-2  for i = 1 to |V| − 1
-3      for hver kant (u, v) ∈ E: RELAX(u, v, w)
-4  for hver kant (u, v) ∈ E
-5      if v.d > u.d + w(u, v): return FALSE   // negativ sykel
-6  return TRUE
+2  for i = 1 to |G.V| − 1
+3      for hver kant (u, v) ∈ G.E
+4          RELAX(u, v, w)
+5  for hver kant (u, v) ∈ G.E
+6      if v.d > u.d + w(u, v)
+7          return FALSE              // negativ sykel
+8  return TRUE
+
+DAG-SHORTEST-PATHS(G, w, s)
+1  sorter nodene i G topologisk
+2  INITIALIZE-SINGLE-SOURCE(G, s)
+3  for hver u ∈ G.V, i topologisk rekkefølge
+4      for hver v ∈ G.Adj[u]
+5          RELAX(u, v, w)
 
 DIJKSTRA(G, w, s)
 1  INITIALIZE-SINGLE-SOURCE(G, s)
-2  S = ∅;  Q = alle noder (min-prioritetskø på d)
-3  while Q ≠ ∅
-4      u = EXTRACT-MIN(Q);  S = S ∪ {u}
-5      for hver v ∈ Adj[u]: RELAX(u, v, w)`,
+2  S = ∅
+3  Q = ∅                             // min-prioritetskø på d
+4  for hver u ∈ G.V
+5      INSERT(Q, u)
+6  while Q ≠ ∅
+7      u = EXTRACT-MIN(Q)
+8      S = S ∪ {u}
+9      for hver v ∈ G.Adj[u]
+10         RELAX(u, v, w)
+11         if RELAX endret v.d
+12             DECREASE-KEY(Q, v, v.d)`,
 tid:`<table><tr><th>Algoritme</th><th>Krav</th><th>Kjøretid</th></tr>
 <tr><td>Bellman-Ford</td><td>alle vekter, oppdager negative sykler</td><td>O(VE)</td></tr>
 <tr><td>DAG-Shortest-Paths</td><td>asyklisk graf</td><td>Θ(V + E)</td></tr>
@@ -303,15 +448,35 @@ ide:`<p><b>Floyd-Warshall</b> er DP over hvilke noder som er lov som mellomnoder
 pseudo:`FLOYD-WARSHALL(W, n)
 1  D⁽⁰⁾ = W
 2  for k = 1 to n
+3      la D⁽ᵏ⁾ = (dᵢⱼ⁽ᵏ⁾) være en ny n × n-matrise
+4      for i = 1 to n
+5          for j = 1 to n
+6              dᵢⱼ⁽ᵏ⁾ = min(dᵢⱼ⁽ᵏ⁻¹⁾, dᵢₖ⁽ᵏ⁻¹⁾ + dₖⱼ⁽ᵏ⁻¹⁾)
+7  return D⁽ⁿ⁾
+
+FLOYD-WARSHALL′(W, n)             // én matrise D, pluss forgjengere Π
+1  D = W;  Π = forgjengere for direkte kanter
+2  for k = 1 to n
 3      for i = 1 to n
 4          for j = 1 to n
-5              dᵢⱼ⁽ᵏ⁾ = min(dᵢⱼ⁽ᵏ⁻¹⁾, dᵢₖ⁽ᵏ⁻¹⁾ + dₖⱼ⁽ᵏ⁻¹⁾)
-6  return D⁽ⁿ⁾
+5              if dᵢⱼ > dᵢₖ + dₖⱼ
+6                  dᵢⱼ = dᵢₖ + dₖⱼ
+7                  πᵢⱼ = πₖⱼ
+8  return D og Π
 
 TRANSITIVE-CLOSURE(G, n)
-1  tᵢⱼ⁽⁰⁾ = 1 hvis i == j eller (i, j) ∈ E, ellers 0
-2  for k = 1 to n: for i, j:
-3      tᵢⱼ⁽ᵏ⁾ = tᵢⱼ⁽ᵏ⁻¹⁾ ∨ (tᵢₖ⁽ᵏ⁻¹⁾ ∧ tₖⱼ⁽ᵏ⁻¹⁾)`,
+1  la T⁽⁰⁾ = (tᵢⱼ⁽⁰⁾) være en ny n × n-matrise
+2  for i = 1 to n
+3      for j = 1 to n
+4          if i == j or (i, j) ∈ G.E
+5              tᵢⱼ⁽⁰⁾ = 1
+6          else tᵢⱼ⁽⁰⁾ = 0
+7  for k = 1 to n
+8      la T⁽ᵏ⁾ = (tᵢⱼ⁽ᵏ⁾) være en ny n × n-matrise
+9      for i = 1 to n
+10         for j = 1 to n
+11             tᵢⱼ⁽ᵏ⁾ = tᵢⱼ⁽ᵏ⁻¹⁾ ∨ (tᵢₖ⁽ᵏ⁻¹⁾ ∧ tₖⱼ⁽ᵏ⁻¹⁾)
+12 return T⁽ⁿ⁾`,
 tid:`<table><tr><th>Algoritme</th><th>Kjøretid</th></tr>
 <tr><td>Floyd-Warshall, Transitive-Closure</td><td>Θ(V³)</td></tr>
 <tr><td>Slow-APSP (én «multiplikasjon» per m)</td><td>Θ(V³) per steg, Θ(V⁴) totalt</td></tr>
@@ -329,13 +494,22 @@ ide:`<p><b>Restnettet</b> G_f viser hvor mye mer flyt vi kan sende. For en kant 
 <p>En <b>flytforøkende sti</b> er en s–t-sti i G_f. Send flaskehalsen langs den. <b>Ford-Fulkerson</b> gjentar til ingen sti finnes. <b>Edmonds-Karp</b> velger alltid korteste sti (BFS, færrest kanter).</p>
 <p><b>Maks-flyt/min-snitt:</b> f er maksimal ⇔ G_f har ingen forøkende sti ⇔ |f| = c(S, T) for et snitt. Etter siste runde er S = nodene som kan nås fra s i G_f. <b>Heltallsteoremet:</b> med heltallskapasiteter gir Ford-Fulkerson en maksimal flyt der all flyt er heltall. Andre maksimale flyter kan likevel ha brøkverdier.</p>
 <p>Modellering: antiparallelle kanter fjernes ved å dele den ene med en ny node. Flere kilder og sluk får en superkilde og et supersluk med uendelig kapasitet. Bipartitt matching: s → venstre, venstre → høyre, høyre → t, alle med kapasitet 1.</p>`,
-pseudo:`FORD-FULKERSON(G, s, t)
-1  for hver (u, v) ∈ E: (u, v).f = 0
-2  while det finnes en sti p fra s til t i G_f
-3      c_f(p) = min{ c_f(u, v) : (u, v) på p }
-4      for hver (u, v) på p
-5          if (u, v) ∈ E: (u, v).f = (u, v).f + c_f(p)
-6          else (v, u).f = (v, u).f − c_f(p)   // opphev flyt
+pseudo:`FORD-FULKERSON-METHOD(G, s, t)
+1  sett flyten f til 0
+2  while det finnes en forøkende sti p i restnettet G_f
+3      øk flyten f langs p
+4  return f
+
+FORD-FULKERSON(G, s, t)
+1  for hver kant (u, v) ∈ G.E
+2      (u, v).f = 0
+3  while det finnes en sti p fra s til t i restnettet G_f
+4      c_f(p) = min{ c_f(u, v) : (u, v) er på p }
+5      for hver kant (u, v) på p
+6          if (u, v) ∈ G.E
+7              (u, v).f = (u, v).f + c_f(p)
+8          else (v, u).f = (v, u).f − c_f(p)    // opphev flyt
+9  return f
 // Edmonds-Karp: finn p med BFS i G_f`,
 tid:`<table><tr><th>Algoritme</th><th>Kjøretid</th></tr>
 <tr><td>Ford-Fulkerson (heltall)</td><td>O(E·|f*|)</td></tr>
