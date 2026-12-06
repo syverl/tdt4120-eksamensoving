@@ -18,16 +18,17 @@ const tilfRutenett = (h, b, a, z) => Array.from({length: h}, () => tilf(b, a, z)
 function partisjon(a, p, r, snap){
   const x = a[r]; let i = p - 1;
   const col = (j, ek = {}) => { const c = {}; for (let k = p; k <= i; k++) c[k] = "ok"; for (let k = i + 1; k < j; k++) c[k] = "src"; c[r] = "piv"; return Object.assign(c, ek); };
-  snap(1, `x = A[${r}] = ${x}, i = ${i}. Rødt er pivot, grønt ≤ x, blått > x.`, col(p), {x, i});
+  snap(1, `x = A[${r}] = ${x}. Rødt er pivot, grønt ≤ x, blått > x.`, col(p), {x});
+  snap(2, `i = ${i}.`, col(p), {x, i});
   for (let j = p; j <= r - 1; j++){
-    snap(2, `j = ${j}.`, col(j, {[j]: "hl"}), {x, i, j});
-    if (a[j] <= x){ snap(3, `A[${j}] = ${a[j]} ≤ x = ${x}: hører til venstre del.`, col(j, {[j]: "hl"}), {x, i, j}); i++; [a[i], a[j]] = [a[j], a[i]]; snap(4, `i = ${i}, bytt A[${i}] og A[${j}].`, col(j + 1, {[i]: "hl"}), {x, i, j}); }
-    else snap(3, `A[${j}] = ${a[j]} > x = ${x}: blir stående i høyre del.`, col(j + 1, {[j]: "hl"}), {x, i, j});
+    snap(3, `j = ${j}.`, col(j, {[j]: "hl"}), {x, i, j});
+    if (a[j] <= x){ snap(4, `A[${j}] = ${a[j]} ≤ x = ${x}: hører til venstre del.`, col(j, {[j]: "hl"}), {x, i, j}); i++; snap(5, `i = ${i}.`, col(j, {[j]: "hl"}), {x, i, j}); [a[i], a[j]] = [a[j], a[i]]; snap(6, `Bytt A[${i}] og A[${j}].`, col(j + 1, {[i]: "hl"}), {x, i, j}); }
+    else snap(4, `A[${j}] = ${a[j]} > x = ${x}: blir stående i høyre del.`, col(j + 1, {[j]: "hl"}), {x, i, j});
   }
   [a[i + 1], a[r]] = [a[r], a[i + 1]];
   const c = {}; for (let k = p; k <= i; k++) c[k] = "ok"; for (let k = i + 2; k <= r; k++) c[k] = "src"; c[i + 1] = "piv";
-  snap(5, `Bytt A[${i + 1}] og A[${r}]: pivoten ${x} står nå på sin endelige plass.`, c, {x, i});
-  snap(6, `return q = ${i + 1}.`, c, {x, q: i + 1});
+  snap(7, `Bytt A[${i + 1}] og A[${r}]: pivoten ${x} står nå på sin endelige plass.`, c, {x, i});
+  snap(8, `return q = ${i + 1}.`, c, {x, q: i + 1});
   return i + 1;
 }
 
@@ -274,29 +275,33 @@ ny({id:"bucket-sort", navn:"Bucket-Sort", t:"T04", ov:"4", blokker:["BUCKET-SORT
  om:"Tall i [0, 1) fordeles i n bøtter etter ⌊n · A[i]⌋, hver bøtte sorteres med Insertion-Sort, og bøttene slås sammen. Forventet Θ(n) når tallene er uniformt fordelt.",
  kode:`BUCKET-SORT(A, n)                  // 0 ≤ A[i] < 1
 1  la B[0..n − 1] være en ny tabell
-2  for i = 0 to n − 1: B[i] = tom liste
-3  for i = 1 to n
-4      sett inn A[i] i listen B[⌊n · A[i]⌋]
-5  for i = 0 to n − 1
-6      sorter B[i] med Insertion-Sort
-7  slå sammen B[0], B[1], …, B[n − 1] i rekkefølge`,
+2  for i = 0 to n − 1
+3      B[i] = tom liste
+4  for i = 1 to n
+5      sett inn A[i] i listen B[⌊n · A[i]⌋]
+6  for i = 0 to n − 1
+7      sorter B[i] med Insertion-Sort
+8  slå sammen B[0], B[1], …, B[n − 1] i rekkefølge
+9  return den sammenslåtte listen`,
  inn:[{k:"A", lab:"Tall i [0, 1)", def:".78 .17 .39 .26 .72 .94 .21 .12 .23 .68", tilf:() => Array.from({length: 10}, () => "." + String(R(0, 99)).padStart(2, "0")).join(" ")}],
  lag({A}){
   const a = String(A).trim().split(/[\s,;]+/).filter(Boolean).map(Number);
   if (!a.length || a.length > 12 || a.some(x => !(x >= 0 && x < 1))) throw new Error("Skriv 1–12 tall i [0, 1), for eksempel .42.");
   const n = a.length, B = [], St = [], f = x => x.toFixed(2).replace(/^0/, "");
   const snap = (l, note, ek = {}) => St.push({l, note, arrs:[{n:"A", v:a.map(f), c: ek.ca || {}}], kjeder: B.length ? {n:`Bøtter B[0..${n - 1}]`, rader:B.map((v, i) => ({lab:`B[${i}]`, v:v.map(f), c: i === ek.b ? "hl" : "", hl: i === ek.b ? ek.hl : null}))} : null, lister: ek.ut ? [{n:"Resultat", v: ek.ut}] : [], vars:{n, ...(ek.vars || {})}});
-  snap(1, `n = ${n} bøtter, én per element.`);
+  snap(1, `Lag B med n = ${n} bøtter, én per element.`);
+  snap(2, "i går fra 0 til n − 1.");
   for (let i = 0; i < n; i++) B.push([]);
-  snap(2, "Alle bøttene er tomme.");
-  snap(3, "Gå gjennom A og legg hvert tall i riktig bøtte.");
-  a.forEach((x, i) => { const b = Math.floor(n * x); B[b].push(x); snap(4, `A[${i + 1}] = ${f(x)}: ⌊${n} · ${f(x)}⌋ = ${b}, så den havner i B[${b}].`, {ca:{[i + 1]: "hl"}, b, hl: B[b].length - 1, vars:{i: i + 1}}); });
+  snap(3, "Alle bøttene er tomme lister.");
+  a.forEach((x, i) => { snap(4, `i = ${i + 1}.`, {ca:{[i + 1]: "hl"}, vars:{i: i + 1}}); const b = Math.floor(n * x); B[b].push(x); snap(5, `A[${i + 1}] = ${f(x)}: ⌊${n} · ${f(x)}⌋ = ${b}, så den havner i B[${b}].`, {ca:{[i + 1]: "hl"}, b, hl: B[b].length - 1, vars:{i: i + 1}}); });
   for (let i = 0; i < n; i++){
-    if (B[i].length > 1){ B[i].sort((x, y) => x - y); snap(6, `B[${i}] sorteres: ⟨${B[i].map(f).join(", ")}⟩.`, {b: i, vars:{i}}); }
-    else snap(5, `B[${i}] har ${B[i].length} element${B[i].length === 1 ? "" : "er"}: allerede sortert.`, {b: i, vars:{i}});
+    snap(6, `i = ${i}.`, {b: i, vars:{i}});
+    if (B[i].length > 1){ B[i].sort((x, y) => x - y); snap(7, `B[${i}] sorteres: ⟨${B[i].map(f).join(", ")}⟩.`, {b: i, vars:{i}}); }
+    else snap(7, `B[${i}] har ${B[i].length} element${B[i].length === 1 ? "" : "er"}: allerede sortert.`, {b: i, vars:{i}});
   }
   const ut = B.flat(); sjekk(ut.every((x, k) => !k || ut[k - 1] <= x), "ikke sortert");
-  snap(7, `Slå sammen bøttene: ⟨${ut.map(f).join(", ")}⟩. Med et fast antall bøtter (for eksempel 512) blir det i stedet Θ(n²) i snitt.`, {ut: ut.map(f)});
+  snap(8, `Slå sammen bøttene: ⟨${ut.map(f).join(", ")}⟩.`, {ut: ut.map(f)});
+  snap(9, `return listen. Med et fast antall bøtter (for eksempel 512) blir det i stedet Θ(n²) i snitt.`, {ut: ut.map(f)});
   return St;
  }});
 
@@ -307,13 +312,16 @@ ny({id:"k-largest", navn:"K-Largest med Randomized-Select", t:"T04", ov:"4", blo
 2  RANDOMIZED-SELECT(A, 1, n, n − k + 1)   // finner (n − k + 1)-te minste
 3  return A[n − k + 1 .. n]                 // alle der er ≥ det valgte
 
-RANDOMIZED-SELECT(A, p, r, i)
-1  if p == r: return A[p]
-2  q = RANDOMIZED-PARTITION(A, p, r)        // tilfeldig pivot
-3  k = q − p + 1                            // pivotens rang i A[p..r]
-4  if i == k: return A[q]
-5  elseif i < k: return RANDOMIZED-SELECT(A, p, q − 1, i)
-6  else return RANDOMIZED-SELECT(A, q + 1, r, i − k)`,
+RANDOMIZED-SELECT(A, p, r, i)              // «Rand-Sel» på lysarkene
+1  if p == r
+2      return A[p]
+3  q = RANDOMIZED-PARTITION(A, p, r)        // tilfeldig pivot
+4  k = q − p + 1                            // pivotens rang i A[p..r]
+5  if i == k
+6      return A[q]
+7  elseif i < k
+8      return RANDOMIZED-SELECT(A, p, q − 1, i)
+9  else return RANDOMIZED-SELECT(A, q + 1, r, i − k)`,
  inn:[{k:"A", lab:"Poengsummer A", def:"12 3 17 8 25 1 9 14 6 20", tilf:() => unike(10, 1, 40).join(" ")}, {k:"k", lab:"k", def:"3", tilf:() => String(R(1, 5))}, {k:"seed", lab:"Frø for tilfeldig pivot", def:"7", tilf:() => String(R(1, 999))}],
  lag({A, k, seed}){
   const a = [null, ...tall(A, "A", {len: [1, 12]})], n = a.length - 1, kk = tall(k, "k", {min: 0, max: n, len: [1, 1]})[0], rand = rng(tall(seed, "Frø", {min: 0, max: 99999, len: [1, 1]})[0]);
@@ -326,17 +334,17 @@ RANDOMIZED-SELECT(A, p, r, i)
   const i0 = n - kk + 1; snap("K-LARGEST", 2, `Finn det ${i0}. minste elementet.`, 1, n);
   const sel = (p, r, i) => {
     stack.push(`RANDOMIZED-SELECT(A, ${p}, ${r}, ${i})`);
-    if (p === r){ snap("RANDOMIZED-SELECT", 1, `p = r = ${p}: return A[${p}] = ${a[p]}.`, p, r, {[p]: "ok"}, {i}); stack.pop(); return p; }
+    if (p === r){ snap("RANDOMIZED-SELECT", 1, `p = r = ${p}.`, p, r, {[p]: "ok"}, {i}); snap("RANDOMIZED-SELECT", 2, `return A[${p}] = ${a[p]}.`, p, r, {[p]: "ok"}, {i}); stack.pop(); return p; }
     snap("RANDOMIZED-SELECT", 1, `p = ${p} ≠ r = ${r}.`, p, r, {}, {i});
     const z = p + Math.floor(rand() * (r - p + 1)), x = a[z]; [a[z], a[r]] = [a[r], a[z]];
     let q = p - 1; for (let j = p; j < r; j++) if (a[j] <= x){ q++; [a[q], a[j]] = [a[j], a[q]]; } q++; [a[q], a[r]] = [a[r], a[q]];
     const c = {}; for (let t = p; t < q; t++) c[t] = "src"; c[q] = "piv";
-    snap("RANDOMIZED-SELECT", 2, `Tilfeldig pivot ${x} (fra plass ${z}). Etter partisjonering står den på plass q = ${q}: mindre til venstre, større til høyre.`, p, r, c, {i, q});
-    const rk = q - p + 1; snap("RANDOMIZED-SELECT", 3, `k = ${q} − ${p} + 1 = ${rk}: pivoten er nummer ${rk} i A[${p}..${r}].`, p, r, c, {i, q, "rang": rk});
+    snap("RANDOMIZED-SELECT", 3, `Tilfeldig pivot ${x} (fra plass ${z}). Etter partisjonering står den på plass q = ${q}: mindre til venstre, større til høyre.`, p, r, c, {i, q});
+    const rk = q - p + 1; snap("RANDOMIZED-SELECT", 4, `k = ${q} − ${p} + 1 = ${rk}: pivoten er nummer ${rk} i A[${p}..${r}].`, p, r, c, {i, q, "rang": rk});
     let res;
-    if (i === rk){ snap("RANDOMIZED-SELECT", 4, `i = k = ${i}: pivoten er svaret.`, p, r, {[q]: "ok"}, {i, q}); res = q; }
-    else if (i < rk){ snap("RANDOMIZED-SELECT", 5, `i = ${i} < ${rk}: let til venstre for pivoten.`, p, r, c, {i, q}); res = sel(p, q - 1, i); }
-    else { snap("RANDOMIZED-SELECT", 6, `i = ${i} > ${rk}: let til høyre, etter element nr. ${i - rk} der.`, p, r, c, {i, q}); res = sel(q + 1, r, i - rk); }
+    if (i === rk){ snap("RANDOMIZED-SELECT", 5, `i = k = ${i}.`, p, r, {[q]: "ok"}, {i, q}); snap("RANDOMIZED-SELECT", 6, "Pivoten er svaret.", p, r, {[q]: "ok"}, {i, q}); res = q; }
+    else if (i < rk){ snap("RANDOMIZED-SELECT", 5, `i = ${i} ≠ k = ${rk}.`, p, r, c, {i, q}); snap("RANDOMIZED-SELECT", 7, `i < k.`, p, r, c, {i, q}); snap("RANDOMIZED-SELECT", 8, "Let til venstre for pivoten.", p, r, c, {i, q}); res = sel(p, q - 1, i); }
+    else { snap("RANDOMIZED-SELECT", 5, `i = ${i} ≠ k = ${rk}.`, p, r, c, {i, q}); snap("RANDOMIZED-SELECT", 7, `i > k.`, p, r, c, {i, q}); snap("RANDOMIZED-SELECT", 9, `Let til høyre, etter element nr. ${i - rk} der.`, p, r, c, {i, q}); res = sel(q + 1, r, i - rk); }
     stack.pop(); return res;
   };
   const pos = sel(1, n, i0);
@@ -436,68 +444,89 @@ ny({id:"heapsort", navn:"Heapsort", t:"T05", ov:"5", blokker:["HEAPSORT", "MAX-H
   return St;
  }});
 
-ny({id:"prioritetsko", navn:"Prioritetskø (max-haug)", t:"T05", ov:"5", blokker:["MAX-HEAP-INSERT", "HEAP-EXTRACT-MAX", "HEAP-INCREASE-KEY", "MAX-HEAPIFY"],
- om:"Operasjoner på en max-prioritetskø lagret som binærhaug. Alle tar O(lg n).",
- kode:`MAX-HEAP-INSERT(A, key)
-1  A.heap-size = A.heap-size + 1
-2  A[A.heap-size] = −∞
-3  HEAP-INCREASE-KEY(A, A.heap-size, key)
+ny({id:"prioritetsko", navn:"Prioritetskø (max-haug)", t:"T05", ov:"5", blokker:["MAX-HEAP-INSERT", "MAX-HEAP-EXTRACT-MAX", "MAX-HEAP-MAXIMUM", "MAX-HEAP-INCREASE-KEY", "MAX-HEAPIFY"],
+ om:"Operasjoner på en max-prioritetskø lagret som binærhaug. Elementene er objekter x med nøkkel x.key; her vises bare nøklene. Alle operasjonene tar O(lg n).",
+ kode:`MAX-HEAP-MAXIMUM(A)
+1  if A.heap-size < 1
+2      error "underflyt"
+3  return A[1]
 
-HEAP-EXTRACT-MAX(A)
-1  if A.heap-size < 1: error "underflyt"
-2  max = A[1]
-3  A[1] = A[A.heap-size];  A.heap-size = A.heap-size − 1
+MAX-HEAP-EXTRACT-MAX(A)
+1  max = MAX-HEAP-MAXIMUM(A)
+2  A[1] = A[A.heap-size]
+3  A.heap-size = A.heap-size − 1
 4  MAX-HEAPIFY(A, 1)
 5  return max
 
-HEAP-INCREASE-KEY(A, i, key)
-1  if key < A[i]: error "ny nøkkel er mindre"
-2  A[i] = key
-3  while i > 1 and A[PARENT(i)] < A[i]
-4      bytt A[i] og A[PARENT(i)]
-5      i = PARENT(i)                   // PARENT(i) = ⌊i/2⌋`,
+MAX-HEAP-INCREASE-KEY(A, x, k)
+1  if k < x.key
+2      error "ny nøkkel er mindre"
+3  x.key = k
+4  finn indeksen i der x ligger i A
+5  while i > 1 and A[PARENT(i)].key < A[i].key
+6      bytt A[i] og A[PARENT(i)]
+7      i = PARENT(i)                   // PARENT(i) = ⌊i/2⌋
+
+MAX-HEAP-INSERT(A, x, n)               // n = plass i tabellen
+1  if A.heap-size == n
+2      error "overflyt"
+3  A.heap-size = A.heap-size + 1
+4  k = x.key
+5  x.key = −∞
+6  A[A.heap-size] = x
+7  MAX-HEAP-INCREASE-KEY(A, x, k)`,
  inn:[{k:"A", lab:"Startverdier (bygges til max-haug)", def:"16 14 10 8 7 9 3", tilf:() => unike(6, 1, 40).join(" ")},
-      {k:"ops", lab:"Operasjoner (tall = sett inn, - = ta ut maks, i>v = øk A[i] til v)", def:"15 - 5>20 -", tilf:() => `${R(1, 50)} - ${R(2, 6)}>${R(30, 60)} ${R(1, 50)} -`}],
+      {k:"ops", lab:"Operasjoner (tall = sett inn, - = ta ut maks, i>v = øk nøkkelen til A[i] til v)", def:"15 - 5>20 -", tilf:() => `${R(1, 50)} - ${R(2, 6)}>${R(30, 60)} ${R(1, 50)} -`}],
  lag({A, ops}){
-  const a = tall(A, "A", {len: [0, 10]}); let hs = a.length; const St = [], stack = [];
+  const a = tall(A, "A", {len: [0, 10]}), N = 15; let hs = a.length; const St = [], stack = [];
   for (let i = Math.floor(hs / 2); i >= 1; i--) heapify(a, hs, i, [], [], () => {});
   const op = String(ops).trim().split(/\s+/).filter(Boolean); if (op.length > 8) throw new Error("Høyst 8 operasjoner.");
   const ut = [];
-  const snap = (b, l, note, c = {}, vars = {}) => St.push({b, l, note, stack: stack.slice(), tre: heapTre(a, hs, c), arrs:[{n:"A", v: hs ? a.slice(0, hs) : [""], c}], lister:[{n:"Tatt ut", v: ut.slice()}], vars:{"heap-size": hs, ...vars}});
+  const snap = (b, l, note, c = {}, vars = {}) => St.push({b, l, note, stack: stack.slice(), tre: heapTre(a, hs, c), arrs:[{n:"A", v: hs ? a.slice(0, hs) : [""], c}], lister:[{n:"Tatt ut", v: ut.slice()}], vars:{"heap-size": hs, n: N, ...vars}});
+  const B = "MAX-HEAP-INCREASE-KEY";
   const inc = (i, key) => {
-    stack.push(`HEAP-INCREASE-KEY(A, ${i}, ${key})`);
-    if (key < a[i - 1]){ snap("HEAP-INCREASE-KEY", 1, `${key} < A[${i}] = ${a[i - 1]}: feil.`, {[i]: "piv"}); stack.pop(); throw new Error(`Ny nøkkel ${key} er mindre enn A[${i}] = ${a[i - 1]}.`); }
-    snap("HEAP-INCREASE-KEY", 1, `${key} ≥ A[${i}] = ${fmt(a[i - 1])}: OK.`, {[i]: "hl"}, {i});
-    a[i - 1] = key; snap("HEAP-INCREASE-KEY", 2, `A[${i}] = ${key}.`, {[i]: "hl"}, {i});
+    stack.push(`MAX-HEAP-INCREASE-KEY(A, x, ${key})`);
+    if (key < a[i - 1]){ snap(B, 1, `${key} < x.key = ${a[i - 1]}.`, {[i]: "piv"}); snap(B, 2, "Feil: ny nøkkel er mindre.", {[i]: "piv"}); stack.pop(); throw new Error(`Ny nøkkel ${key} er mindre enn A[${i}] = ${a[i - 1]}.`); }
+    snap(B, 1, `${key} ≥ x.key = ${fmt(a[i - 1])}: OK.`, {[i]: "hl"});
+    a[i - 1] = key; snap(B, 3, `x.key = ${key}.`, {[i]: "hl"});
+    snap(B, 4, `x ligger på plass i = ${i}.`, {[i]: "hl"}, {i});
     for (;;){
       const p = Math.floor(i / 2), ok = i > 1 && a[p - 1] < a[i - 1];
-      snap("HEAP-INCREASE-KEY", 3, i > 1 ? `Forelder A[${p}] = ${a[p - 1]} ${ok ? "<" : "≥"} A[${i}] = ${a[i - 1]}.` : "i = 1: vi er i roten.", i > 1 ? {[i]: "hl", [p]: "src"} : {1: "hl"}, {i});
+      snap(B, 5, i > 1 ? `Forelder A[${p}] = ${a[p - 1]} ${ok ? "<" : "≥"} A[${i}] = ${a[i - 1]}.` : "i = 1: vi er i roten.", i > 1 ? {[i]: "hl", [p]: "src"} : {1: "hl"}, {i});
       if (!ok) break;
-      [a[i - 1], a[p - 1]] = [a[p - 1], a[i - 1]]; snap("HEAP-INCREASE-KEY", 4, `Bytt A[${i}] og A[${p}]: nøkkelen flyter opp.`, {[p]: "hl", [i]: "src"}, {i});
-      i = p; snap("HEAP-INCREASE-KEY", 5, `i = ${i}.`, {[i]: "hl"}, {i});
+      [a[i - 1], a[p - 1]] = [a[p - 1], a[i - 1]]; snap(B, 6, `Bytt A[${i}] og A[${p}]: nøkkelen flyter opp.`, {[p]: "hl", [i]: "src"}, {i});
+      i = p; snap(B, 7, `i = ${i}.`, {[i]: "hl"}, {i});
     }
     stack.pop();
   };
   snap("MAX-HEAP-INSERT", 0, `Startverdiene er bygget til en max-haug: ⟨${a.slice(0, hs).join(", ")}⟩.`);
   for (const o of op){
     if (o === "-"){
-      stack.push("HEAP-EXTRACT-MAX(A)");
-      if (hs < 1){ snap("HEAP-EXTRACT-MAX", 1, "Haugen er tom: underflyt."); throw new Error("HEAP-EXTRACT-MAX på tom haug."); }
-      snap("HEAP-EXTRACT-MAX", 1, `heap-size = ${hs} ≥ 1.`);
-      const mx = a[0]; snap("HEAP-EXTRACT-MAX", 2, `max = A[1] = ${mx}.`, {1: "hl"});
-      a[0] = a[hs - 1]; hs--; snap("HEAP-EXTRACT-MAX", 3, hs ? `Siste element ${a[0]} flyttes til roten, heap-size = ${hs}.` : "Haugen er nå tom.", hs ? {1: "src"} : {});
-      if (hs){ snap("HEAP-EXTRACT-MAX", 4, "MAX-HEAPIFY(A, 1).", {1: "hl"}); heapify(a, hs, 1, St, stack, (b, l, note, c, v) => snap(b, l, note, c, v)); }
-      ut.push(mx); snap("HEAP-EXTRACT-MAX", 5, `return ${mx}.`); stack.pop();
+      stack.push("MAX-HEAP-EXTRACT-MAX(A)");
+      snap("MAX-HEAP-EXTRACT-MAX", 1, "max = MAX-HEAP-MAXIMUM(A).");
+      stack.push("MAX-HEAP-MAXIMUM(A)");
+      if (hs < 1){ snap("MAX-HEAP-MAXIMUM", 1, "heap-size = 0."); snap("MAX-HEAP-MAXIMUM", 2, "Haugen er tom: underflyt."); throw new Error("MAX-HEAP-EXTRACT-MAX på tom haug."); }
+      snap("MAX-HEAP-MAXIMUM", 1, `heap-size = ${hs} ≥ 1.`);
+      const mx = a[0]; snap("MAX-HEAP-MAXIMUM", 3, `return A[1] = ${mx}.`, {1: "hl"}); stack.pop();
+      snap("MAX-HEAP-EXTRACT-MAX", 1, `max = ${mx}.`, {1: "hl"}, {max: mx});
+      a[0] = a[hs - 1]; snap("MAX-HEAP-EXTRACT-MAX", 2, hs > 1 ? `Siste element ${a[0]} flyttes til roten.` : "A[1] = A[1].", {1: "src"}, {max: mx});
+      hs--; snap("MAX-HEAP-EXTRACT-MAX", 3, `heap-size = ${hs}.`, hs ? {1: "src"} : {}, {max: mx});
+      snap("MAX-HEAP-EXTRACT-MAX", 4, hs ? "MAX-HEAPIFY(A, 1)." : "Haugen er tom, MAX-HEAPIFY gjør ingenting.", hs ? {1: "hl"} : {}, {max: mx});
+      if (hs) heapify(a, hs, 1, St, stack, (b, l, note, c, v) => snap(b, l, note, c, v));
+      ut.push(mx); snap("MAX-HEAP-EXTRACT-MAX", 5, `return ${mx}.`); stack.pop();
     } else if (/^\d+>\d+$/.test(o)){
       const [i, v] = o.split(">").map(Number); if (i < 1 || i > hs) throw new Error(`i = ${i} er utenfor haugen (1..${hs}).`);
       inc(i, v);
     } else {
       const v = Number(o); if (!Number.isInteger(v)) throw new Error(`Ukjent operasjon «${o}».`);
-      if (hs >= 15) throw new Error("Haugen er full (15 elementer).");
-      stack.push(`MAX-HEAP-INSERT(A, ${v})`);
-      hs++; a[hs - 1] = -Infinity; snap("MAX-HEAP-INSERT", 1, `heap-size = ${hs}.`);
-      snap("MAX-HEAP-INSERT", 2, `A[${hs}] = −∞: en ny plass nederst.`, {[hs]: "hl"});
-      snap("MAX-HEAP-INSERT", 3, `HEAP-INCREASE-KEY(A, ${hs}, ${v}).`, {[hs]: "hl"});
+      stack.push(`MAX-HEAP-INSERT(A, x, ${N})`);
+      if (hs >= N){ snap("MAX-HEAP-INSERT", 1, `heap-size = n = ${N}.`); snap("MAX-HEAP-INSERT", 2, "Overflyt."); throw new Error(`Haugen er full (${N} elementer).`); }
+      snap("MAX-HEAP-INSERT", 1, `heap-size = ${hs} < n: plass.`, {}, {"x.key": v});
+      hs++; a[hs - 1] = ""; snap("MAX-HEAP-INSERT", 3, `heap-size = ${hs}.`, {[hs]: "hl"}, {"x.key": v});
+      snap("MAX-HEAP-INSERT", 4, `k = x.key = ${v}.`, {[hs]: "hl"}, {k: v});
+      snap("MAX-HEAP-INSERT", 5, "x.key = −∞.", {[hs]: "hl"}, {k: v, "x.key": "−∞"});
+      a[hs - 1] = -Infinity; snap("MAX-HEAP-INSERT", 6, `A[${hs}] = x: en ny plass nederst.`, {[hs]: "hl"}, {k: v});
+      snap("MAX-HEAP-INSERT", 7, `MAX-HEAP-INCREASE-KEY(A, x, ${v}).`, {[hs]: "hl"}, {k: v});
       inc(hs, v); stack.pop();
     }
   }
@@ -508,15 +537,19 @@ HEAP-INCREASE-KEY(A, i, key)
 ny({id:"tree-insert", navn:"Tree-Insert og Inorder-Tree-Walk", t:"T05", ov:"5", blokker:["TREE-INSERT", "INORDER-TREE-WALK"],
  om:"Bygg et binært søketre ved å sette inn nøklene én etter én, og skriv dem ut sortert med inorder-traversering.",
  kode:`TREE-INSERT(T, z)
-1  y = NIL;  x = T.root
-2  while x ≠ NIL
-3      y = x
-4      if z.key < x.key: x = x.left
-5      else x = x.right
-6  z.p = y
-7  if y == NIL: T.root = z              // treet var tomt
-8  elseif z.key < y.key: y.left = z
-9  else y.right = z
+1  x = T.root
+2  y = NIL                              // y blir forelderen til z
+3  while x ≠ NIL
+4      y = x
+5      if z.key < x.key
+6          x = x.left
+7      else x = x.right
+8  z.p = y
+9  if y == NIL
+10     T.root = z                       // treet var tomt
+11 elseif z.key < y.key
+12     y.left = z
+13 else y.right = z
 
 INORDER-TREE-WALK(x)
 1  if x ≠ NIL
@@ -529,19 +562,20 @@ INORDER-TREE-WALK(x)
   const snap = (b, l, note, c = {}, vars = {}) => St.push({b, l, note, stack: stack.slice(), tre:{roots: root ? [root] : [], nodes: kopi(nodes), c}, lister:[{n:"Utskrift", v: ut.slice()}], vars});
   Kz.forEach((v, idx) => {
     const z = "n" + idx;
-    let y = null, x = root; snap("TREE-INSERT", 1, `Sett inn ${v}. Start i roten.`, x ? {[x]: "src"} : {}, {"z.key": v});
+    let x = root; snap("TREE-INSERT", 1, `Sett inn ${v}. x = roten${x ? "" : " = NIL"}.`, x ? {[x]: "src"} : {}, {"z.key": v});
+    let y = null; snap("TREE-INSERT", 2, "y = NIL.", x ? {[x]: "src"} : {}, {"z.key": v});
     while (x !== null){
-      snap("TREE-INSERT", 2, `x = ${nodes[x].t} ≠ NIL.`, {[x]: "src"}, {"z.key": v});
-      y = x; snap("TREE-INSERT", 3, `y = ${nodes[y].t}.`, {[x]: "hl"}, {"z.key": v});
-      if (v < nodes[x].t){ x = nodes[x].l; snap("TREE-INSERT", 4, `${v} < ${nodes[y].t}: gå til venstre.`, {[y]: "hl"}, {"z.key": v}); }
-      else { x = nodes[x].r; snap("TREE-INSERT", 5, `${v} ≥ ${nodes[y].t}: gå til høyre.`, {[y]: "hl"}, {"z.key": v}); }
+      snap("TREE-INSERT", 3, `x = ${nodes[x].t} ≠ NIL.`, {[x]: "src"}, {"z.key": v});
+      y = x; snap("TREE-INSERT", 4, `y = ${nodes[y].t}.`, {[x]: "hl"}, {"z.key": v});
+      if (v < nodes[x].t){ snap("TREE-INSERT", 5, `${v} < ${nodes[y].t}.`, {[y]: "hl"}, {"z.key": v}); x = nodes[x].l; snap("TREE-INSERT", 6, "Gå til venstre.", {[y]: "hl"}, {"z.key": v}); }
+      else { snap("TREE-INSERT", 5, `${v} ≥ ${nodes[y].t}.`, {[y]: "hl"}, {"z.key": v}); x = nodes[x].r; snap("TREE-INSERT", 7, "Gå til høyre.", {[y]: "hl"}, {"z.key": v}); }
     }
-    snap("TREE-INSERT", 2, "x = NIL: her skal z inn.", y ? {[y]: "hl"} : {}, {"z.key": v});
+    snap("TREE-INSERT", 3, "x = NIL: her skal z inn.", y ? {[y]: "hl"} : {}, {"z.key": v});
     nodes[z] = {t: v, l: null, r: null};
-    snap("TREE-INSERT", 6, `z.p = ${y ? nodes[y].t : "NIL"}.`, {[z]: "aktiv"}, {"z.key": v});
-    if (y === null){ root = z; snap("TREE-INSERT", 7, "Treet var tomt: z blir roten.", {[z]: "aktiv"}); }
-    else if (v < nodes[y].t){ nodes[y].l = z; snap("TREE-INSERT", 8, `${v} blir venstre barn av ${nodes[y].t}.`, {[z]: "aktiv"}); }
-    else { nodes[y].r = z; snap("TREE-INSERT", 9, `${v} blir høyre barn av ${nodes[y].t}.`, {[z]: "aktiv"}); }
+    snap("TREE-INSERT", 8, `z.p = ${y ? nodes[y].t : "NIL"}.`, {[z]: "aktiv"}, {"z.key": v});
+    if (y === null){ snap("TREE-INSERT", 9, "y = NIL: treet var tomt.", {[z]: "aktiv"}); root = z; snap("TREE-INSERT", 10, "z blir roten.", {[z]: "aktiv"}); }
+    else if (v < nodes[y].t){ snap("TREE-INSERT", 11, `${v} < ${nodes[y].t}.`, {[z]: "aktiv", [y]: "hl"}); nodes[y].l = z; snap("TREE-INSERT", 12, `${v} blir venstre barn av ${nodes[y].t}.`, {[z]: "aktiv"}); }
+    else { snap("TREE-INSERT", 11, `${v} ≥ ${nodes[y].t}.`, {[z]: "aktiv", [y]: "hl"}); nodes[y].r = z; snap("TREE-INSERT", 13, `${v} blir høyre barn av ${nodes[y].t}.`, {[z]: "aktiv"}); }
   });
   const ferdig = {};
   const walk = x => {
@@ -883,15 +917,16 @@ ny({id:"ryggsekk-ubegrenset", navn:"Ubegrenset ryggsekk", t:"T06", ov:"6", blokk
  }});
 
 // ================= T07 =================
-ny({id:"rekursiv-aktivitet", navn:"Recursive-Activity-Selector", t:"T07", ov:"7", blokker:["RECURSIVE-ACTIVITY-SELECTOR"],
- om:"Rekursiv versjon av grådig aktivitetsutvelgelse. Kalles med k = 0 og en tenkt aktivitet a₀ med f[0] = 0. Aktivitetene er sortert etter sluttid.",
- kode:`RECURSIVE-ACTIVITY-SELECTOR(s, f, k, n)
+ny({id:"rekursiv-aktivitet", navn:"Recursive-Activity-Selector", t:"T07", ov:"7", blokker:["REC-ACT-SEL"],
+ om:"Rekursiv versjon av grådig aktivitetsutvelgelse. Kalles med k = 0 og en tenkt aktivitet a₀ med f[0] = 0. Aktivitetene er sortert etter sluttid. Lysarkene kaller den Rec-Act-Sel.",
+ kode:`REC-ACT-SEL(s, f, k, n)                // Recursive-Activity-Selector
 1  m = k + 1
 2  while m ≤ n and s[m] < f[k]          // hopp over dem som overlapper med a_k
 3      m = m + 1
 4  if m ≤ n
-5      return {a_m} ∪ RECURSIVE-ACTIVITY-SELECTOR(s, f, m, n)
-6  else return ∅`,
+5      S = REC-ACT-SEL(s, f, m, n)
+6      return {a_m} ∪ S
+7  else return ∅`,
  inn:[{k:"s", lab:"Starttider s", def:"1 3 0 5 3 5 6 7 8 2 12", tilf:() => ""}, {k:"f", lab:"Sluttider f", def:"4 5 6 7 9 9 10 11 12 14 16", tilf:() => ""}],
  lag({s, f}){
   let Sv = tall(s, "s", {min: 0, max: 99, len: [1, 14]}), Fv = tall(f, "f", {min: 0, max: 99, len: [1, 14]});
@@ -900,13 +935,13 @@ ny({id:"rekursiv-aktivitet", navn:"Recursive-Activity-Selector", t:"T07", ov:"7"
   const n = Sv.length, A = [], St = [], stack = [];
   const snap = (l, note, k, m) => St.push({l, note, stack: stack.slice(), tid:{iv: Sv.map((x, i) => [x, Fv[i], A.includes(i + 1) ? "ok" : i + 1 === m ? "hl" : m && i + 1 < m && i + 1 > k ? "dim" : "", "a" + (i + 1)])}, lister:[{n:"Valgt", mengde:true, v:A.map(x => "a" + x)}], vars:{k, m: m ?? "–", "f[k]": k ? Fv[k - 1] : 0}});
   const rec = k => {
-    stack.push(`RAS(s, f, ${k}, ${n})`);
+    stack.push(`REC-ACT-SEL(s, f, ${k}, ${n})`);
     let m = k + 1; snap(1, `m = ${m}.`, k, m);
     while (m <= n && Sv[m - 1] < (k ? Fv[k - 1] : 0)){ snap(2, `s[${m}] = ${Sv[m - 1]} < f[${k}] = ${k ? Fv[k - 1] : 0}: a${m} overlapper.`, k, m); m++; snap(3, `m = ${m}.`, k, m); }
     snap(2, m <= n ? `s[${m}] = ${Sv[m - 1]} ≥ f[${k}] = ${k ? Fv[k - 1] : 0}: a${m} er kompatibel.` : "m > n.", k, m);
     snap(4, m <= n ? `m = ${m} ≤ n.` : `m = ${m} > n = ${n}.`, k, m <= n ? m : null);
-    if (m <= n){ A.push(m); snap(5, `Velg a${m} og fortsett rekursivt fra den.`, k, m); rec(m); }
-    else snap(6, "Ingen flere aktiviteter: return ∅.", k, null);
+    if (m <= n){ A.push(m); snap(5, `Velg a${m} og fortsett rekursivt fra den.`, k, m); rec(m); snap(6, `return {a${m}} ∪ S.`, k, m); }
+    else snap(7, "Ingen flere aktiviteter: return ∅.", k, null);
     stack.pop();
   };
   rec(0);
