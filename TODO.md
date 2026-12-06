@@ -43,6 +43,13 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Stabil matching plassert under F7 (øving 7 viser til CLRS 25.2)
 - Kompendiet (Haugum 2018) bygger på 3. utg. og et eldre pensum. Det er bare skummet, ikke brukt som kilde.
 
+## Versjon 9 (06.12) – ferdig
+- [x] Ny side «Kodevisualisering» under Øv (`js/kode.js`): 25 visualiseringer som kjører pseudokoden fra teorisidene linje for linje (aktiv linje markert) og viser tabeller, grafer, trær, tabeller for DP, kallstakk og variabler.
+- [x] Dekker all pseudokode i T01–T12 og T14 (T13 har bare en bevismal, ingen algoritme).
+- [x] Egne tall eller tilfeldige tall for tabellbaserte algoritmer; faste CLRS-eksempler for grafene (BFS, DFS, Bellman-Ford, Dijkstra, Floyd-Warshall, flyt).
+- [x] Knapper «▶ Navn» under pseudokoden på hver teoriside lenker til riktig visualisering.
+- [x] Testet: alle linjenumre finnes i teorien, 25 tilfeldige kjøringer per algoritme uten feil, regresjon 29 ruter i lys/mørk.
+
 ## Mulige forbedringer senere
 - [ ] Flere designoppgaver i simulatoren
 - [ ] Flere generatorer (DFS-tider, LCS-tabell, Huffman-kodelengde, Gale-Shapley)
