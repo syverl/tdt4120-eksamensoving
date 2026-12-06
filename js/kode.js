@@ -38,7 +38,7 @@ css.textContent = `
 .kv-t table{border-collapse:collapse;font:12.5px var(--mono)}
 .kv-t th,.kv-t td{border:1px solid var(--line);padding:.18rem .42rem;text-align:center;min-width:1.7em}
 .kv-t th{background:var(--bg);color:var(--muted);font-weight:600}
-.kv-t td.ok{background:var(--ok-soft)}.kv-t td.hl{background:var(--warn-soft);font-weight:700;outline:2px solid var(--warn)}.kv-t td.src{background:var(--accent-soft)}.kv-t td.dim{color:var(--muted)}
+.kv-t td.ok{background:var(--ok-soft)}.kv-t td.hl{background:var(--warn-soft);font-weight:700;outline:2px solid var(--warn)}.kv-t td.src{background:var(--accent-soft)}.kv-t td.dim{color:var(--muted)}.kv-t td.blk{background:var(--ink);color:var(--bg)}.kv-t td.piv{background:var(--bad-soft)}.kv-t td.sti{background:var(--ok);color:#fff;font-weight:700}
 .kv-svg svg{width:100%;height:auto;max-height:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .kv-svg .n circle{fill:var(--panel);stroke:var(--muted);stroke-width:2}.kv-svg .n text{font:600 14px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .kv-svg .n.gra circle{fill:var(--warn-soft);stroke:var(--warn)}.kv-svg .n.svart circle{fill:var(--accent);stroke:var(--accent)}.kv-svg .n.svart text.id{fill:var(--accent-ink)}
@@ -58,7 +58,7 @@ css.textContent = `
 .kv-inn input{font:13px var(--mono);padding:.35rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-width:12rem}
 .kv-feil{color:var(--bad);font-size:.9rem}
 .kv-valg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .8rem}
-.kv-valg .btn{padding:.32rem .65rem;font-size:.85rem}
+.kv-valg .btn{padding:.32rem .65rem;font-size:.85rem}.kv-valg .btn.ov{border-style:dashed}.kv-valg .sep{align-self:center;font-size:.78rem;color:var(--muted);margin-left:.3rem}
 .kv-res{font-weight:600}
 .pseudo-vis{display:flex;flex-wrap:wrap;gap:.4rem;margin:-.3rem 0 1rem}
 .pseudo-vis a{font-size:.85rem}
@@ -82,8 +82,12 @@ const unike = (n, a, b) => { const s = new Set(); while (s.size < n) s.add(R(a, 
 
 // Henter pseudokoden fra teorien og deler den i blokker (én per prosedyre).
 function blokker(tid){
-  const t = (window.TEMA || []).find(x => x.id === tid); const res = []; let cur = null;
-  for (const line of (t ? t.pseudo : "").split("\n")){
+  const t = (window.TEMA || []).find(x => x.id === tid);
+  return delBlokker(t ? t.pseudo : "");
+}
+function delBlokker(tekst){
+  const res = []; let cur = null;
+  for (const line of tekst.split("\n")){
     if (!line.trim()){ cur = null; continue; }
     if (!cur){ cur = {navn: (line.match(/^([A-Z][A-Z-]*)/) || [, ""])[1], linjer: []}; res.push(cur); }
     cur.linjer.push(line);
@@ -145,6 +149,19 @@ function rTre(tr){
   Object.keys(pos).forEach(id => { const [a, b] = P(id), n = tr.nodes[id]; s += `<g class="n ${(tr.c || {})[id] || ""}"><circle cx="${a}" cy="${b}" r="${Math.min(19, step / 2 - 1)}"/><text class="id" x="${a}" y="${b}" style="font-size:${step < 36 ? 11 : 13}px">${esc(n.t)}</text>${n.u ? `<text class="lab" x="${a}" y="${b + 30}" text-anchor="middle">${esc(n.u)}</text>` : ""}</g>`; });
   return `<div class="kv-svg">${s}</svg></div>`;
 }
+// Skog av trær med vilkårlig mange barn: nodes = {id: {t, k: [barn], kl: [kantetiketter], u}}, roots = [id]
+function rSkog(tr){
+  const pos = {}; let x = 0, dyp = 0;
+  const walk = (id, d) => { const n = tr.nodes[id]; if (!n) return; dyp = Math.max(dyp, d); const k = (n.k || []).filter(c => tr.nodes[c]);
+    if (!k.length){ pos[id] = [x++, d]; return; } k.forEach(c => walk(c, d + 1)); pos[id] = [(pos[k[0]][0] + pos[k[k.length - 1]][0]) / 2, d]; };
+  tr.roots.forEach(r => { walk(r, 0); x += 0.5; });
+  const N = Math.max(1, x - 0.5), step = Math.min(60, 560 / N), W = 600, dy = 58, H = 50 + dyp * dy + (Object.values(tr.nodes).some(n => n.u) ? 20 : 0);
+  const P = id => [20 + step / 2 + pos[id][0] * step + (560 - step * N) / 2, 28 + pos[id][1] * dy], r = Math.min(18, step / 2 - 2);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tre">`;
+  Object.keys(pos).forEach(id => { const n = tr.nodes[id]; (n.k || []).forEach((c, i) => { if (!pos[c]) return; const [a, b] = P(id), [c2, d2] = P(c); s += `<g class="e ${(tr.e || {})[id + ">" + c] || ""}"><line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}"/>${n.kl && n.kl[i] !== undefined ? `<rect class="bg" x="${(a + c2) / 2 - 8}" y="${(b + d2) / 2 - 8}" width="16" height="16" rx="3"/><text x="${(a + c2) / 2}" y="${(b + d2) / 2}">${esc(n.kl[i])}</text>` : ""}</g>`; }); });
+  Object.keys(pos).forEach(id => { const [a, b] = P(id), n = tr.nodes[id]; s += `<g class="n ${(tr.c || {})[id] || ""}"><circle cx="${a}" cy="${b}" r="${r}"/><text class="id" x="${a}" y="${b}" style="font-size:${step < 36 ? 10 : 12}px">${esc(n.t)}</text>${n.u !== undefined && n.u !== "" ? `<text class="lab" x="${a}" y="${b + r + 11}" text-anchor="middle">${esc(n.u)}</text>` : ""}</g>`; });
+  return `<div class="kv-svg">${s}</svg></div>`;
+}
 function heapTre(A, hs, c = {}){
   const nodes = {}; for (let i = 1; i <= hs; i++) nodes[i] = {t: A[i - 1], l: 2 * i <= hs ? 2 * i : null, r: 2 * i + 1 <= hs ? 2 * i + 1 : null};
   return {roots: hs ? [1] : [], nodes, c};
@@ -160,14 +177,15 @@ function tegnTilstand(viz, st){
   let h = "";
   if (st.stack && st.stack.length) h += `<div class="kv-stack">Kallstakk: ${st.stack.map((x, i) => i === st.stack.length - 1 ? `<b>${esc(x)}</b>` : esc(x)).join(" › ")}</div>`;
   if (st.vars) h += `<div class="kv-vars">${Object.entries(st.vars).map(([k, v]) => `<span>${esc(k)} = ${esc(fmt(v))}</span>`).join("")}</div>`;
-  if (st.graf) h += rGraf(viz.G, st.graf);
+  if (st.graf) h += rGraf(st.grafG || viz.G, st.graf);
   if (st.tre) h += rTre(st.tre);
+  if (st.skog) h += rSkog(st.skog);
   if (st.tid) h += rTid(st.tid);
   (st.arrs || []).forEach(a => h += rArr(a));
   (st.tabs || []).forEach(t => h += rTab(t));
   (st.lister || []).forEach(l => h += rListe(l));
   if (st.kjeder) h += rKjeder(st.kjeder);
-  if (st.res) h += `<div class="kv-res">${st.res}</div>`;
+  if (st.res) h += `<div class="kv-res">${esc(st.res)}</div>`;
   return h;
 }
 
@@ -795,7 +813,7 @@ V.push({id:"gale-shapley", navn:"Gale-Shapley", t:"T14", blokker:["GALE-SHAPLEY"
   return S;
  }});
 
-window.KODEVIS = V.map(v => ({id: v.id, navn: v.navn, t: v.t}));
+Object.defineProperty(window, "KODEVIS", {configurable: true, get: () => V.map(v => ({id: v.id, navn: v.navn, t: v.t, ov: v.ov}))});
 
 // ---------- side ----------
 let aktiv = null, steg = [], idx = 0, auto = null, verdier = {}, feil = "", feilTekst = "";
@@ -810,7 +828,8 @@ function kjør(id){
 function tegnSteg(){
   const v = V.find(x => x.id === aktiv), st = steg[idx], root = document.getElementById("kv-root"); if (!root) return false;
   const b = st.b || v.blokker[0];
-  document.getElementById("kv-kode").innerHTML = blokker(v.t).filter(x => v.blokker.includes(x.navn)).sort((x, y) => v.blokker.indexOf(x.navn) - v.blokker.indexOf(y.navn)).map(bl => { const rad = bl.navn === b ? radFor(bl, st.l) : -1; return `<pre class="blk">${bl.linjer.map((ln, i) => `<span class="ln ${i === rad ? "on" : ""} ${/^\s*\/\//.test(ln) ? "k" : ""}">${esc(ln) || " "}</span>`).join("")}</pre>`; }).join("");
+  const alle = [...(v.kode ? delBlokker(v.kode) : []), ...blokker(v.t)], sett = new Set();
+  document.getElementById("kv-kode").innerHTML = alle.filter(x => v.blokker.includes(x.navn) && !sett.has(x.navn) && sett.add(x.navn)).sort((x, y) => v.blokker.indexOf(x.navn) - v.blokker.indexOf(y.navn)).map(bl => { const rad = bl.navn === b ? radFor(bl, st.l) : -1; return `<pre class="blk">${bl.linjer.map((ln, i) => `<span class="ln ${i === rad ? "on" : ""} ${/^\s*\/\//.test(ln) ? "k" : ""}">${esc(ln) || " "}</span>`).join("")}</pre>`; }).join("");
   document.getElementById("kv-note").innerHTML = `<b>Steg ${idx + 1} av ${steg.length}${st.l ? ` · ${esc(b)} linje ${st.l}` : ""}.</b> ${esc(st.note)}`;
   document.getElementById("kv-state").innerHTML = tegnTilstand(v, st);
   const sl = document.getElementById("kv-slider"); sl.max = steg.length - 1; sl.value = idx;
@@ -821,11 +840,13 @@ EXT.routes.kode = parts => {
   const id = parts[1] && V.some(v => v.id === parts[1]) ? parts[1] : aktiv || V[0].id;
   if (id !== aktiv || !steg.length) kjør(id);
   const v = V.find(x => x.id === aktiv), T = APP.temaById[v.t];
-  const grupper = {}; V.forEach(x => (grupper[x.t] = grupper[x.t] || []).push(x));
-  return `<h1>Kodevisualisering</h1><p class="lead">Pseudokoden fra teorisidene, kjørt linje for linje. Den markerte linjen er den som utføres, og til høyre ser du hva den gjør med tabellene, grafen eller treet. Bruk piltastene for å gå fram og tilbake.</p>
-  <details class="toc"><summary>Velg algoritme (${V.length})</summary>${Object.entries(grupper).map(([t, xs]) => `<div class="kv-valg"><span class="chip" style="align-self:center">${t}</span>${xs.map(x => `<a class="btn ${x.id === aktiv ? "primary" : ""}" href="#/kode/${x.id}">${esc(x.navn)}</a>`).join("")}</div>`).join("")}</details>
+  const grupper = {}; V.slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0).forEach(x => (grupper[x.t] = grupper[x.t] || []).push(x));
+  const knapp = x => `<a class="btn ${x.ov ? "ov" : ""} ${x.id === aktiv ? "primary" : ""}" href="#/kode/${x.id}">${esc(x.navn)}</a>`;
+  return `<h1>Kodevisualisering</h1><p class="lead">Pseudokoden fra teorisidene og funksjonene fra øvingene, kjørt linje for linje. Den markerte linjen er den som utføres, og til høyre ser du hva den gjør med tabellene, grafen eller treet. Bruk piltastene for å gå fram og tilbake.</p>
+  <details class="toc"><summary>Velg algoritme (${V.length})</summary>${Object.entries(grupper).map(([t, xs]) => `<div class="kv-valg"><span class="chip" style="align-self:center">${t}</span>${xs.filter(x => !x.ov).map(knapp).join("")}${xs.some(x => x.ov) ? `<span class="sep">fra øvingene:</span>${xs.filter(x => x.ov).map(knapp).join("")}` : ""}</div>`).join("")}</details>
   <div class="card" id="kv-root" style="margin-top:.8rem">
-  <div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:1.1rem">${esc(v.navn)}</b><a class="chip acc" href="#/teori/${v.t}">${v.t} ${esc(T ? T.tittel : "")}</a></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:1.1rem">${esc(v.navn)}</b><span>${v.ov ? `<span class="chip warn">Øving ${esc(v.ov)}</span> ` : ""}<a class="chip acc" href="#/teori/${v.t}">${v.t} ${esc(T ? T.tittel : "")}</a></span></div>
+  ${v.om ? `<p class="small" style="margin:.4rem 0">${esc(v.om)}</p>` : ""}
   ${v.inn.length ? `<div class="kv-inn">${v.inn.map(f => `<label>${esc(f.lab)}<input data-kv="${f.k}" value="${esc(verdier[aktiv][f.k])}"></label>`).join("")}<button class="btn primary" id="kv-kjor">Kjør</button>${v.inn.some(f => f.tilf() !== "") ? `<button class="btn" id="kv-tilf">${v.inn.some(f => f.k === "w") ? "Nye vekter" : "Tilfeldig"}</button>` : ""}<button class="btn" id="kv-std">Standard</button></div>` : ""}
   ${feil ? `<div class="kv-feil">${esc(feil)} ${feilTekst}</div>` : ""}
   ${v.fast ? `<p class="small muted" style="margin:.3rem 0">${esc(v.fast)}</p>` : ""}
@@ -857,7 +878,10 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "ArrowRight" && idx < steg.length - 1){ idx++; tegnSteg(); ev.preventDefault(); }
   if (ev.key === "ArrowLeft" && idx > 0){ idx--; tegnSteg(); ev.preventDefault(); }
 });
-EXT.search.push(...V.map(v => ({h:`#/kode/${v.id}`, t:`Kodevisualisering: ${v.navn}`, s:"Kode steg for steg", x:("kode pseudokode visualisering steg linje " + v.navn).toLowerCase()})));
-// for testing
-window.__KV = {V, blokker, radFor};
+const sok = v => ({h:`#/kode/${v.id}`, t:`Kodevisualisering: ${v.navn}`, s: v.ov ? `Fra øving ${v.ov}, steg for steg` : "Kode steg for steg", x:("kode pseudokode visualisering steg linje øving " + v.navn + " " + v.id).toLowerCase()});
+EXT.search.push(...V.map(sok));
+// Felles hjelpere for kode-2.js og kode-3.js (funksjonene fra øvingene)
+const sirkel = (navn, W = 560, H = 330) => Object.fromEntries(navn.map((v, i) => [v, [Math.round(W / 2 + (W / 2 - 60) * Math.sin(2 * Math.PI * i / navn.length)), Math.round(H / 2 - (H / 2 - 45) * Math.cos(2 * Math.PI * i / navn.length))]]));
+window.__KV = {V, blokker, delBlokker, radFor, ny: v => { V.push(v); EXT.search.push(sok(v)); },
+  h: {esc, fmt, R, kopi, tall, tilf, unike, heapTre, heapify, noder, adj, eid, vektt, sssp, relax, sirkel}};
 })();
