@@ -9,20 +9,27 @@ ide:`<p>En <b>tabell</b> gir Θ(1) oppslag på indeks, men innsetting i midten k
 <p>En <b>hashtabell</b> lagrer nøkkel k på plass h(k) i en tabell med m plasser. To nøkler <b>kolliderer</b> når h(k₁) = h(k₂). Med <b>kjeding</b> ligger alle elementer med samme hashverdi i en lenket liste. Med <b>fyllingsgrad</b> α = n/m og uavhengig uniform hashing tar søk forventet Θ(1 + α). I verste tilfelle havner alt i samme liste, og da blir det Θ(n).</p>
 <p><b>Divisjonsmetoden</b>: h(k) = k mod m, med m et primtall som ikke ligger nær en toerpotens. <b>Multiplikasjonsmetoden</b>: h(k) = ⌊m · (kA mod 1)⌋ for en konstant 0 &lt; A &lt; 1. En god hashfunksjon sprer nøklene jevnt over alle m plassene.</p>
 <p><b>Dynamisk tabell</b>: når tabellen er full, lag en dobbelt så stor og kopier. Én innsetting kan koste Θ(n), men n innsettinger koster Θ(n) totalt, altså <i>amortisert</i> Θ(1) per innsetting.</p>`,
-pseudo:`ENQUEUE(Q, x)                     // sirkulær kø i Q[1 : n]
+pseudo:`ENQUEUE(Q, x)                     // sirkulær kø i Q[1..Q.size]
 1  Q[Q.tail] = x
-2  if Q.tail == Q.size: Q.tail = 1
-3  else Q.tail = Q.tail + 1
+2  if Q.tail == Q.size
+3      Q.tail = 1
+4  else Q.tail = Q.tail + 1
 
 DEQUEUE(Q)
 1  x = Q[Q.head]
-2  if Q.head == Q.size: Q.head = 1
-3  else Q.head = Q.head + 1
-4  return x
+2  if Q.head == Q.size
+3      Q.head = 1
+4  else Q.head = Q.head + 1
+5  return x
 
-CHAINED-HASH-INSERT(T, x):  sett x inn først i listen T[h(x.key)]
-CHAINED-HASH-SEARCH(T, k):  søk etter k i listen T[h(k)]
-CHAINED-HASH-DELETE(T, x):  fjern x fra listen T[h(x.key)]  // Θ(1) med dobbeltlenket liste`,
+CHAINED-HASH-SEARCH(T, k)
+1  return LIST-SEARCH(T[h(k)], k)
+
+CHAINED-HASH-INSERT(T, x)
+1  LIST-PREPEND(T[h(x.key)], x)
+
+CHAINED-HASH-DELETE(T, x)         // Θ(1) med dobbeltlenket liste
+1  LIST-DELETE(T[h(x.key)], x)`,
 tid:`<table><tr><th>Struktur / operasjon</th><th>Kjøretid</th></tr>
 <tr><td>Tabell: oppslag på indeks</td><td>Θ(1)</td></tr>
 <tr><td>Lenket liste: søk · innsetting først · sletting gitt node (dobbeltlenket)</td><td>Θ(n) · Θ(1) · Θ(1)</td></tr>
@@ -42,21 +49,25 @@ ide:`<p>En grådig algoritme tar det valget som ser best ut <i>nå</i>, og angre
 <p>Korrekthet vises typisk med et <b>byttebevis</b>: ta en optimal løsning som ikke gjør det grådige valget, bytt inn det grådige valget, og vis at løsningen ikke blir dårligere.</p>
 <p><b>Aktivitetsutvelgelse:</b> velg aktiviteten som slutter tidligst, fjern dem som overlapper, og gjenta. <b>Fraksjonell ryggsekk:</b> sorter etter verdi per vekt (vᵢ/wᵢ) og fyll opp. <b>Huffman:</b> slå sammen de to minst hyppige tegnene til én node med summen som frekvens, og gjenta til ett tre gjenstår. Kodeordet til et tegn er stien fra roten (venstre = 0, høyre = 1), så lengden er dybden.</p>`,
 pseudo:`GREEDY-ACTIVITY-SELECTOR(s, f, n)    // sortert etter sluttid f
-1  A = {a₁};  k = 1
-2  for m = 2 to n
-3      if s[m] ≥ f[k]               // starter etter forrige valgte
-4          A = A ∪ {aₘ};  k = m
-5  return A
+1  A = {a₁}
+2  k = 1
+3  for m = 2 to n
+4      if s[m] ≥ f[k]               // starter etter forrige valgte
+5          A = A ∪ {aₘ}
+6          k = m
+7  return A
 
 HUFFMAN(C)                          // C = tegn med frekvenser
-1  n = |C|;  Q = min-prioritetskø med C, nøkkel = freq
-2  for i = 1 to n − 1
-3      la z være ny node
-4      z.left = x = EXTRACT-MIN(Q)
-5      z.right = y = EXTRACT-MIN(Q)
-6      z.freq = x.freq + y.freq
-7      INSERT(Q, z)
-8  return EXTRACT-MIN(Q)            // roten`,
+1  n = |C|
+2  Q = C                            // min-prioritetskø, nøkkel = freq
+3  for i = 1 to n − 1
+4      la z være en ny node
+5      x = EXTRACT-MIN(Q)
+6      y = EXTRACT-MIN(Q)
+7      z.left = x;  z.right = y
+8      z.freq = x.freq + y.freq
+9      INSERT(Q, z)
+10 return EXTRACT-MIN(Q)            // roten`,
 tid:`<table><tr><th>Algoritme</th><th>Kjøretid</th></tr>
 <tr><td>Aktivitetsutvelgelse (allerede sortert)</td><td>Θ(n)</td></tr>
 <tr><td>Aktivitetsutvelgelse inkl. sortering</td><td>Θ(n lg n)</td></tr>
