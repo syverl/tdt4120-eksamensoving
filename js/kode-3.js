@@ -11,31 +11,31 @@ const ordliste = (s, navn, re, maks) => { const v = String(s).trim().split(/[\s,
 // ================= T08 =================
 const G_DAG = {pos:{a:[70,80], b:[230,80], c:[390,80], d:[70,260], e:[230,260], f:[390,260], g:[530,170]}, w:600, h:340, dir:true,
   kanter:[["a","b"],["a","d"],["b","c"],["b","e"],["d","e"],["e","f"],["c","g"],["f","g"]]};
-ny({id:"topologisk-sortering", navn:"Topological-Sort", t:"T08", ov:"8", blokker:["TOPOLOGICAL-SORT", "DFS-VISIT"], G:G_DAG,
+ny({id:"topologisk-sortering", navn:"Topological-Sort", t:"T08", ov:"8", blokker:["TOPOLOGICAL-SORT", "DFS", "DFS-VISIT"], G:G_DAG,
  fast:"Grafen er fast (en DAG). DFS tar nodene og naboene i alfabetisk rekkefølge.",
  om:"Kjør DFS og sett hver node først i en lenket liste når den blir ferdig. Da kommer alle kanter fra venstre til høyre i listen. Θ(V + E).",
- kode:`TOPOLOGICAL-SORT(G)
-1  kall DFS(G) for å regne ut v.f for hver node v
-2  når en node blir ferdig, sett den inn først i en lenket liste L
-3  return L`,
  inn:[], lag(){
   const G = G_DAG, N = noder(G), farge = {}, d = {}, f = {}, e = {}, L = [], St = [], stack = []; let tid = 0;
   N.forEach(v => farge[v] = "HVIT");
-  const snap = (b, l, note, ek = {}) => St.push({b, l, note, stack: stack.slice(), graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRÅ" ? "gra" : farge[v] === "SVART" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] ? d[v] + "/" + (f[v] || "") : ""])), e:{...e, ...(ek.e || {})}}, lister:[{n:"L", v:L.slice()}], vars:{tid, ...(ek.vars || {})}});
+  const snap = (b, l, note, ek = {}) => St.push({b, l, note, stack: stack.slice(), graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRÅ" ? "gra" : farge[v] === "SVART" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] ? d[v] + "/" + (f[v] || "") : ""])), e:{...e, ...(ek.e || {})}}, lister:[{n:"L", v:L.slice()}], vars:{time: tid, ...(ek.vars || {})}});
   const visit = u => {
     stack.push(`DFS-VISIT(G, ${u})`);
-    tid++; d[u] = tid; farge[u] = "GRÅ"; snap("DFS-VISIT", 1, `${u}.d = ${tid}, ${u} blir GRÅ.`, {n:{[u]: "aktiv"}, vars:{u}});
+    tid++; d[u] = tid; snap("DFS-VISIT", 1, `time = ${tid}.`, {n:{[u]: "aktiv"}, vars:{u}}); snap("DFS-VISIT", 2, `${u}.d = ${tid}.`, {n:{[u]: "aktiv"}, vars:{u}});
+    farge[u] = "GRÅ"; snap("DFS-VISIT", 3, `${u} blir GRAY.`, {n:{[u]: "aktiv"}, vars:{u}});
     for (const v of adj(G, u)){
-      snap("DFS-VISIT", 2, `Kanten (${u}, ${v}): ${v} er ${farge[v]}.`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}});
-      if (farge[v] === "HVIT"){ e[u + ">" + v] = "tre"; snap("DFS-VISIT", 3, `Besøk ${v}.`, {n:{[u]: "aktiv"}, vars:{u, v}}); visit(v); }
-      else sjekk(farge[v] !== "GRÅ", "sykel i DAG");
+      snap("DFS-VISIT", 4, `Kanten (${u}, ${v}).`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}});
+      if (farge[v] === "HVIT"){ snap("DFS-VISIT", 5, `${v} er WHITE.`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}}); e[u + ">" + v] = "tre"; snap("DFS-VISIT", 6, `${v}.π = ${u}.`, {n:{[u]: "aktiv"}, vars:{u, v}}); snap("DFS-VISIT", 7, `Besøk ${v}.`, {n:{[u]: "aktiv"}, vars:{u, v}}); visit(v); }
+      else { sjekk(farge[v] !== "GRÅ", "sykel i DAG"); snap("DFS-VISIT", 5, `${v} er BLACK: allerede ferdig.`, {n:{[u]: "aktiv"}, vars:{u, v}}); }
     }
-    tid++; f[u] = tid; farge[u] = "SVART"; snap("DFS-VISIT", 4, `${u}.f = ${tid}, ${u} er ferdig.`, {n:{[u]: "hl"}, vars:{u}});
+    tid++; snap("DFS-VISIT", 8, `time = ${tid}.`, {n:{[u]: "hl"}, vars:{u}}); f[u] = tid; snap("DFS-VISIT", 9, `${u}.f = ${tid}.`, {n:{[u]: "hl"}, vars:{u}});
+    farge[u] = "SVART"; snap("DFS-VISIT", 10, `${u} er ferdig (BLACK).`, {n:{[u]: "hl"}, vars:{u}});
     L.unshift(u); snap("TOPOLOGICAL-SORT", 2, `Sett ${u} først i L.`, {n:{[u]: "hl"}, vars:{u}});
     stack.pop();
   };
-  snap("TOPOLOGICAL-SORT", 1, "Alle noder er HVITE. Etiketten viser d/f.");
-  for (const u of N) if (farge[u] === "HVIT"){ snap("TOPOLOGICAL-SORT", 1, `DFS(G): ${u} er HVIT, kall DFS-VISIT.`, {n:{[u]: "aktiv"}}); visit(u); }
+  snap("TOPOLOGICAL-SORT", 1, "Kall DFS(G). Etiketten viser d/f.");
+  snap("DFS", 1, `For hver node ${N.join(", ")}:`); snap("DFS", 2, "color = WHITE."); snap("DFS", 3, "π = NIL.");
+  snap("DFS", 4, "time = 0.");
+  for (const u of N){ snap("DFS", 5, `u = ${u}.`, {n:{[u]: "aktiv"}}); if (farge[u] === "HVIT"){ snap("DFS", 6, `${u} er WHITE.`, {n:{[u]: "aktiv"}}); snap("DFS", 7, `Kall DFS-VISIT(G, ${u}).`, {n:{[u]: "aktiv"}}); visit(u); } else snap("DFS", 6, `${u} er allerede besøkt.`); }
   const pos = Object.fromEntries(L.map((v, i) => [v, i])); sjekk(G.kanter.every(([u, v]) => pos[u] < pos[v]), "ikke topologisk");
   snap("TOPOLOGICAL-SORT", 3, `L = ⟨${L.join(", ")}⟩: synkende ferdigtid, og alle kanter peker framover. Med en tabell i stedet for lenket liste kan man legge til bakerst og snu til slutt.`);
   return St;
@@ -46,11 +46,6 @@ const G_SCC = {pos:{a:[60,80], b:[200,80], c:[340,80], d:[480,80], e:[60,250], f
 ny({id:"scc", navn:"Sterkt sammenhengende komponenter", t:"T08", ov:"8", blokker:["STRONGLY-CONNECTED-COMPONENTS"], G:G_SCC,
  fast:"Grafen er fast (som CLRS fig. 20.9, uten selvløkken i h). Nodene tas i alfabetisk rekkefølge i første DFS.",
  om:"Kosarajus algoritme: DFS for ferdigtider, snu alle kanter, og DFS igjen i synkende ferdigtid. Hvert tre i andre runde er én komponent. Θ(V + E).",
- kode:`STRONGLY-CONNECTED-COMPONENTS(G)
-1  kall DFS(G) for å regne ut v.f for hver node v
-2  lag Gᵀ (alle kanter snudd)
-3  kall DFS(Gᵀ), men ta nodene i synkende v.f i hovedløkka
-4  hvert tre i dybde-først-skogen fra linje 3 er en komponent`,
  inn:[], lag(){
   const G = G_SCC, N = noder(G), GT = {...G, kanter: G.kanter.map(([u, v]) => [v, u])}, St = [], d = {}, f = {}, farge = {}, komp = {}; let tid = 0;
   N.forEach(v => farge[v] = "HVIT");
@@ -231,21 +226,6 @@ ny({id:"veibygging", navn:"Veibygging (korteste vei i rutenett)", t:"T08", ov:"8
 // ================= T09 =================
 ny({id:"disjunkte-mengder", navn:"Disjunkte mengder (skog)", t:"T09", ov:"9", blokker:["MAKE-SET", "FIND-SET", "UNION", "LINK"],
  om:"Hver mengde er et tre der roten er representanten. Union etter rang og stikomprimering gjør operasjonene nesten konstante. Fusjoner av institusjoner (fuse) er UNION der roten får det nye navnet.",
- kode:`MAKE-SET(x)
-1  x.p = x;  x.rank = 0
-
-FIND-SET(x)
-1  if x ≠ x.p
-2      x.p = FIND-SET(x.p)            // stikomprimering
-3  return x.p
-
-UNION(x, y)
-1  LINK(FIND-SET(x), FIND-SET(y))
-
-LINK(x, y)
-1  if x.rank > y.rank: y.p = x
-2  else x.p = y
-3      if x.rank == y.rank: y.rank = y.rank + 1`,
  inn:[{k:"ops", lab:"Operasjoner (u x y = union, f x = find)", def:"u a b / u c d / u a c / u e f / u e a / f b / f e", tilf:() => { const L = "abcdef"; return Array.from({length: 6}, () => `u ${L[R(0, 5)]} ${L[R(0, 5)]}`).join(" / ") + " / f " + L[R(0, 5)]; }}],
  lag({ops}){
   const op = String(ops).split("/").map(x => x.trim().split(/\s+/)).filter(x => x[0]);
@@ -253,7 +233,7 @@ LINK(x, y)
   const E = [...new Set(op.flatMap(o => o.slice(1)))].sort(), p = {}, rank = {}, St = [], stack = [];
   const skog = c => { const nodes = {}; E.filter(x => p[x]).forEach(x => nodes[x] = {t: x, k: E.filter(y => p[y] === x && y !== x), u: "r" + rank[x]}); return {roots: E.filter(x => p[x] === x), nodes, c}; };
   const snap = (b, l, note, c = {}) => St.push({b, l, note, stack: stack.slice(), skog: skog(c), vars:{}});
-  for (const x of E){ stack.push(`MAKE-SET(${x})`); p[x] = x; rank[x] = 0; snap("MAKE-SET", 1, `${x} er sin egen mengde, rang 0.`, {[x]: "aktiv"}); stack.pop(); }
+  for (const x of E){ stack.push(`MAKE-SET(${x})`); p[x] = x; rank[x] = 0; snap("MAKE-SET", 1, `${x}.p = ${x}: ${x} er sin egen mengde.`, {[x]: "aktiv"}); snap("MAKE-SET", 2, `${x}.rank = 0.`, {[x]: "aktiv"}); stack.pop(); }
   const find = x => {
     stack.push(`FIND-SET(${x})`);
     if (p[x] !== x){ snap("FIND-SET", 1, `${x} er ikke roten: gå til forelderen ${p[x]}.`, {[x]: "aktiv"}); const r = find(p[x]); const g = p[x]; p[x] = r; snap("FIND-SET", 2, g !== r ? `Stikomprimering: ${x} peker nå rett på roten ${r}.` : `${x}.p = ${r} (allerede roten).`, {[x]: "hl", [r]: "ok"}); }
@@ -266,9 +246,9 @@ LINK(x, y)
     snap("UNION", 1, `Finn røttene til ${o[1]} og ${o[2]}.`, {[o[1]]: "aktiv", [o[2]]: "aktiv"});
     const x = find(o[1]), y = find(o[2]);
     stack.push(`LINK(${x}, ${y})`);
-    if (x === y){ snap("LINK", 1, `${o[1]} og ${o[2]} er allerede i samme mengde (rot ${x}). Ingenting å gjøre.`, {[x]: "ok"}); }
-    else if (rank[x] > rank[y]){ p[y] = x; snap("LINK", 1, `rank(${x}) = ${rank[x]} > rank(${y}) = ${rank[y]}: ${y} henges under ${x}.`, {[x]: "hl", [y]: "aktiv"}); }
-    else { p[x] = y; snap("LINK", 2, `${x} henges under ${y}.`, {[x]: "aktiv", [y]: "hl"}); if (rank[x] === rank[y]){ rank[y]++; snap("LINK", 3, `Like rang: rank(${y}) = ${rank[y]}.`, {[y]: "hl"}); } else snap("LINK", 3, "Ulik rang: rangen endres ikke.", {[y]: "hl"}); }
+    if (x === y){ snap("LINK", 0, `${o[1]} og ${o[2]} er allerede i samme mengde (rot ${x}). CLRS-versjonen forutsetter ulike røtter, så vi gjør ingenting.`, {[x]: "ok"}); }
+    else if (rank[x] > rank[y]){ snap("LINK", 1, `rank(${x}) = ${rank[x]} > rank(${y}) = ${rank[y]}.`, {[x]: "hl", [y]: "aktiv"}); p[y] = x; snap("LINK", 2, `${y} henges under ${x}.`, {[x]: "hl", [y]: "aktiv"}); }
+    else { snap("LINK", 1, `rank(${x}) = ${rank[x]} ≤ rank(${y}) = ${rank[y]}.`, {[x]: "aktiv", [y]: "hl"}); p[x] = y; snap("LINK", 3, `${x} henges under ${y}.`, {[x]: "aktiv", [y]: "hl"}); if (rank[x] === rank[y]){ snap("LINK", 4, "Like rang.", {[y]: "hl"}); rank[y]++; snap("LINK", 5, `rank(${y}) = ${rank[y]}.`, {[y]: "hl"}); } else snap("LINK", 4, "Ulik rang: rangen endres ikke.", {[y]: "hl"}); }
     stack.pop(); stack.pop();
   }
   snap("UNION", 0, "Ferdig. m operasjoner tar O(m α(n)) til sammen, der α vokser ekstremt sakte.");
@@ -405,19 +385,13 @@ ny({id:"overforingsnett", navn:"Overføringsnett (BFS + Kruskal)", t:"T09", ov:"
 // ================= T10 =================
 const G_DAGSP = {pos:{r:[50,200], s:[150,100], t:[250,230], x:[350,100], y:[450,230], z:[545,110]}, w:600, h:320, dir:true, vekt:true,
   kanter:[["r","s",5],["r","t",3],["s","t",2],["s","x",6],["t","x",7],["t","y",4],["t","z",2],["x","y",-1],["x","z",1],["y","z",-2]]};
-ny({id:"dag-shortest-paths", navn:"Dag-Shortest-Paths", t:"T10", ov:"10", blokker:["DAG-SHORTEST-PATHS", "RELAX"], G:G_DAGSP,
+ny({id:"dag-shortest-paths", navn:"Dag-Shortest-Paths", t:"T10", ov:"10", blokker:["DAG-SHORTEST-PATHS", "INITIALIZE-SINGLE-SOURCE", "RELAX"], G:G_DAGSP,
  fast:"Grafen er fast (CLRS fig. 22.5), kilde s. Topologisk rekkefølge r, s, t, x, y, z.",
  om:"I en DAG holder det å relaksere kantene ut av hver node én gang, i topologisk rekkefølge. Negative kanter går fint. Θ(V + E).",
- kode:`DAG-SHORTEST-PATHS(G, w, s)
-1  topologisk sorter nodene i G
-2  INITIALIZE-SINGLE-SOURCE(G, s)
-3  for hver node u i topologisk rekkefølge
-4      for hver v ∈ G.Adj[u]
-5          RELAX(u, v, w)`,
  inn:[], lag(){
   const G = G_DAGSP, N = noder(G), d = {}, pi = {}, e = {}, S = [], mk = sssp(G, "s", N, d, pi, e);
   S.push(mk("DAG-SHORTEST-PATHS", 1, `Topologisk rekkefølge: ${N.join(", ")}.`));
-  N.forEach(v => { d[v] = Infinity; pi[v] = null; }); d.s = 0; S.push(mk("DAG-SHORTEST-PATHS", 2, "s.d = 0, alle andre ∞."));
+  S.push(mk("DAG-SHORTEST-PATHS", 2, "INITIALIZE-SINGLE-SOURCE(G, s).")); K.h.initSS(N, "s", d, pi, S, mk);
   for (const u of N){
     S.push(mk("DAG-SHORTEST-PATHS", 3, `u = ${u} (d = ${fmt(d[u])})${d[u] === Infinity ? ": kan ikke nås fra s, så ingen relaksering endrer noe" : ""}.`, {n:{[u]: "aktiv"}, vars:{u}}));
     for (const v of adj(G, u)){ S.push(mk("DAG-SHORTEST-PATHS", 4, `v = ${v}.`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}})); S.push(mk("DAG-SHORTEST-PATHS", 5, `RELAX(${u}, ${v}).`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}})); relax(G, N, d, pi, e, u, v, S, mk, {n:{[u]: "aktiv"}, vars:{u, v}}); }
@@ -455,7 +429,7 @@ ny({id:"byggetid", navn:"Byggetid (lengste vei i DAG)", t:"T10", ov:"10", blokke
   return St;
  }});
 
-ny({id:"minst-energi", navn:"Minst energi (Bellman-Ford med sti)", t:"T10", ov:"10", blokker:["LEAST-ENERGY", "BELLMAN-FORD", "RELAX"],
+ny({id:"minst-energi", navn:"Minst energi (Bellman-Ford med sti)", t:"T10", ov:"10", blokker:["LEAST-ENERGY", "BELLMAN-FORD", "INITIALIZE-SINGLE-SOURCE", "RELAX"],
  om:"Reaksjoner kan frigjøre energi (negative vekter), men det finnes ingen negative sykler. Da finner Bellman-Ford billigste vei, og π gir stien (least_energy).",
  kode:`LEAST-ENERGY(reaksjoner, start, mål)
 1  lag graf: én node per stoff, kant a → b med vekt e
@@ -472,18 +446,17 @@ ny({id:"minst-energi", navn:"Minst energi (Bellman-Ford med sti)", t:"T10", ov:"
   const G = this.G, d = {}, pi = {}, e = {}, S = [], mk = sssp(G, "A", N, d, pi, e);
   S.push(mk("LEAST-ENERGY", 1, "Grafen: én node per stoff. Start A, mål E."));
   S.push(mk("LEAST-ENERGY", 2, "Kjør Bellman-Ford fra A."));
-  N.forEach(v => { d[v] = Infinity; pi[v] = null; }); d.A = 0;
-  S.push(mk("BELLMAN-FORD", 1, "A.d = 0, alle andre ∞."));
+  S.push(mk("BELLMAN-FORD", 1, "INITIALIZE-SINGLE-SOURCE(G, A).")); K.h.initSS(N, "A", d, pi, S, mk);
   for (let i = 1; i < N.length; i++){
     S.push(mk("BELLMAN-FORD", 2, `Runde ${i} av ${N.length - 1}.`, {vars:{i}})); let endret = false;
-    for (const [u, v] of E){ S.push(mk("BELLMAN-FORD", 3, `Kant ${u} → ${v}.`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); if (d[u] !== Infinity && relax(G, N, d, pi, e, u, v, S, mk, {vars:{i}})) endret = true; }
+    for (const [u, v] of E){ S.push(mk("BELLMAN-FORD", 3, `Kant ${u} → ${v}.`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); S.push(mk("BELLMAN-FORD", 4, `RELAX(${u}, ${v}, w).`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); if (relax(G, N, d, pi, e, u, v, S, mk, {vars:{i}})) endret = true; }
     if (!endret){ S.push(mk("BELLMAN-FORD", 2, "Ingen endring i denne runden, så resten av rundene endrer heller ingenting.", {vars:{i}})); break; }
   }
   const neg = E.some(([u, v, w]) => d[u] + w < d[v]);
-  if (neg){ S.push(mk("BELLMAN-FORD", 5, "En kant kan fortsatt forbedres: negativ sykel! Da finnes ingen billigste vei.")); return S; }
-  S.push(mk("BELLMAN-FORD", 4, "Sjekk hver kant én gang til."));
-  S.push(mk("BELLMAN-FORD", 5, "Ingen kant kan forbedres."));
-  S.push(mk("BELLMAN-FORD", 6, "Ingen negativ sykel: return TRUE."));
+  S.push(mk("BELLMAN-FORD", 5, "Sjekk hver kant én gang til."));
+  if (neg){ S.push(mk("BELLMAN-FORD", 6, "En kant kan fortsatt forbedres.")); S.push(mk("BELLMAN-FORD", 7, "Negativ sykel: return FALSE. Da finnes ingen billigste vei.")); return S; }
+  S.push(mk("BELLMAN-FORD", 6, "Ingen kant kan forbedres."));
+  S.push(mk("BELLMAN-FORD", 8, "Ingen negativ sykel: return TRUE."));
   if (d.E === Infinity){ S.push(mk("LEAST-ENERGY", 3, "E kan ikke lages fra A.")); return S; }
   const sti = ["E"]; let v = "E"; const ek = {};
   S.push(mk("LEAST-ENERGY", 3, "sti = ⟨E⟩.", {n:{E: "hl"}}));
