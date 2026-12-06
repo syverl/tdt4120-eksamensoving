@@ -50,6 +50,14 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Knapper «▶ Navn» under pseudokoden på hver teoriside lenker til riktig visualisering.
 - [x] Testet: alle linjenumre finnes i teorien, 25 tilfeldige kjøringer per algoritme uten feil, regresjon 29 ruter i lys/mørk.
 
+## Versjon 10 (06.12) – ferdig
+- [x] Kodevisualiseringen er utvidet med 48 funksjoner og algoritmer fra øvingene (`js/kode-2.js` for øving 1–7, `js/kode-3.js` for øving 2b og 8–13), til sammen 73 visualiseringer.
+- [x] Med: alle programmeringsoppgavene med en algoritme i (f.eks. max_permutations, sort med stakker, find_maximum, largest_cuboid, k_largest, flexradix, search_tree/build_tree, string_match, longest_repeated_substring, sheet_cutting, find_path, longest_decreasing_subsequence, encoding/encode, build_decision_tree, resolve_and_install, detect_envy_cycle, shortest_road, disjunkte mengder, find_clusters, check, power_grid, building_time, least_energy, earliest_arrival, general_floyd_warshall, schulze_method, allocate, verify_ham_cycle, take_pieces, verify_tsp) og algoritmene øvingene viser til (Bucket-Sort, Quicksort, Randomized-Select, Heapsort, prioritetskø, Tree-Insert, Dual-Sort, Recursive-Activity-Selector, Topological-Sort, SCC, Dag-Shortest-Paths, ryggsekkvariantene, mynter, brønnbygging, rutenettraversering).
+- [x] Pseudokoden for øvingsfunksjonene er skrevet med egne ord og egne eksempler; ingen oppgavetekst er kopiert.
+- [x] Øvingsfunksjonene er merket «Øving N», står under «fra øvingene» i velgeren og lenkes fra «Fra øvingene» på teorisidene.
+- [x] Hver visualisering sjekker svaret sitt mot en enkel referanseløsning (intern feil hvis de er uenige); testet med 25 tilfeldige kjøringer per algoritme.
+- Ikke med: Can-Escape (labyrint) og New-SSSP, fordi pseudokoden bare finnes som bilde i øvingen, og ren Edmonds-Karp (max_flow), som allerede er dekket av Ford-Fulkerson.
+
 ## Mulige forbedringer senere
 - [ ] Flere designoppgaver i simulatoren
 - [ ] Flere generatorer (DFS-tider, LCS-tabell, Huffman-kodelengde, Gale-Shapley)
