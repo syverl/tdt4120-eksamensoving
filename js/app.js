@@ -4,7 +4,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v9 · 06.12.2026";
+const VERSJON = "v10 · 06.12.2026";
 const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
@@ -340,8 +340,8 @@ function teori(id){
   <h2 id="s-ide">Idé</h2>${t.ide}
   ${t.mer?`<h2 id="s-mer">Mer teori</h2><div class="mer">${t.mer}</div>`:""}
   ${t.bok?`<h2 id="s-bok">Fra læreboka</h2><p class="muted small">CLRS 4. utg., delkapitlene i pensum. Teoremnumrene er bokas.</p><div class="mer">${t.bok}</div>`:""}
-  ${t.ov?`<h2 id="s-ov">Fra øvingene</h2><p class="muted small">Poenger fra øvingsoppgavene i INGInious, med egne ord.</p><div class="mer">${t.ov}</div>`:""}
-  <h2 id="s-pseudo">Pseudokode</h2>${(window.KODEVIS || []).some(k => k.t === id) ? `<div class="pseudo-vis"><span class="small muted" style="align-self:center">Se koden kjørt linje for linje:</span>${KODEVIS.filter(k => k.t === id).map(k => `<a class="btn" href="#/kode/${k.id}">▶ ${esc(k.navn)}</a>`).join("")}</div>` : ""}<pre>${esc(t.pseudo)}</pre>
+  ${t.ov?`<h2 id="s-ov">Fra øvingene</h2><p class="muted small">Poenger fra øvingsoppgavene i INGInious, med egne ord.</p><div class="mer">${t.ov}</div>${(window.KODEVIS || []).some(k => k.t === id && k.ov) ? `<div class="pseudo-vis" style="margin-top:.6rem"><span class="small muted" style="align-self:center">Funksjoner fra øvingene, kjørt linje for linje:</span>${KODEVIS.filter(k => k.t === id && k.ov).map(k => `<a class="btn" href="#/kode/${k.id}">▶ ${esc(k.navn)}</a>`).join("")}</div>` : ""}`:""}
+  <h2 id="s-pseudo">Pseudokode</h2>${(window.KODEVIS || []).some(k => k.t === id && !k.ov) ? `<div class="pseudo-vis"><span class="small muted" style="align-self:center">Se koden kjørt linje for linje:</span>${KODEVIS.filter(k => k.t === id && !k.ov).map(k => `<a class="btn" href="#/kode/${k.id}">▶ ${esc(k.navn)}</a>`).join("")}</div>` : ""}<pre>${esc(t.pseudo)}</pre>
   <h2 id="s-tid">Kjøretid</h2><div class="tablewrap">${t.tid}</div>
   ${t.pugg?`<h2 id="s-pugg">Må kunne</h2><div class="goal"><ul>${t.pugg.map(p=>`<li>${p}</li>`).join("")}</ul></div>`:""}
   <h2 id="s-feil">Vanlige feil</h2><ul>${t.feil.map(f=>`<li>${f}</li>`).join("")}</ul>
