@@ -4,7 +4,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const strip = s => String(s).replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
 const EKSAMEN = new Date("2026-12-09T15:00:00+01:00");
-const VERSJON = "v8 · 05.12.2026";
+const VERSJON = "v9 · 06.12.2026";
 const EXT = window.EXT = Object.assign({routes:{}, bind:{}, search:[]}, window.EXT || {});
 
 // ---------- lagring ----------
@@ -40,7 +40,7 @@ function planStat(){
 // [lenke, tekst, merkelapp, EXT-rute som må finnes (ellers «kommer»)]
 const SIDER = [
   {h:null, l:[["#/","Oversikt"],["#/fremdrift","Fremdrift"],["#/plan","Øvingsplan"]]},
-  {h:"Øv", l:[["#/arena","Øvingsarena","quiz"],["#/generator","Oppgavegeneratorer","nye tall","generator"],["#/eksamen","Eksamenssimulator","","eksamen"],["#/vis","Visualiseringer","steg for steg","vis"],["#/oppgaver","Gamle eksamensoppgaver"]]},
+  {h:"Øv", l:[["#/arena","Øvingsarena","quiz"],["#/generator","Oppgavegeneratorer","nye tall","generator"],["#/eksamen","Eksamenssimulator","","eksamen"],["#/vis","Visualiseringer","steg for steg","vis"],["#/kode","Kodevisualisering","linje for linje","kode"],["#/oppgaver","Gamle eksamensoppgaver"]]},
   {h:"Slå opp", l:[["#/pensum","Pensum og eksamensformat"],["#/formelark","Formelark"],["#/ordliste","Ordliste","","ordliste"],["#/analyse","Eksamensanalyse"],["#/kilder","Kilder og «ikke lest»"]]}
 ];
 const mangler = () => [["generator","oppgavegeneratorer"],["eksamen","eksamenssimulator"],["vis","visualiseringer"],["ordliste","ordliste"]].filter(([k]) => !EXT.routes[k]).map(([,n]) => n);
@@ -341,7 +341,7 @@ function teori(id){
   ${t.mer?`<h2 id="s-mer">Mer teori</h2><div class="mer">${t.mer}</div>`:""}
   ${t.bok?`<h2 id="s-bok">Fra læreboka</h2><p class="muted small">CLRS 4. utg., delkapitlene i pensum. Teoremnumrene er bokas.</p><div class="mer">${t.bok}</div>`:""}
   ${t.ov?`<h2 id="s-ov">Fra øvingene</h2><p class="muted small">Poenger fra øvingsoppgavene i INGInious, med egne ord.</p><div class="mer">${t.ov}</div>`:""}
-  <h2 id="s-pseudo">Pseudokode</h2><pre>${esc(t.pseudo)}</pre>
+  <h2 id="s-pseudo">Pseudokode</h2>${(window.KODEVIS || []).some(k => k.t === id) ? `<div class="pseudo-vis"><span class="small muted" style="align-self:center">Se koden kjørt linje for linje:</span>${KODEVIS.filter(k => k.t === id).map(k => `<a class="btn" href="#/kode/${k.id}">▶ ${esc(k.navn)}</a>`).join("")}</div>` : ""}<pre>${esc(t.pseudo)}</pre>
   <h2 id="s-tid">Kjøretid</h2><div class="tablewrap">${t.tid}</div>
   ${t.pugg?`<h2 id="s-pugg">Må kunne</h2><div class="goal"><ul>${t.pugg.map(p=>`<li>${p}</li>`).join("")}</ul></div>`:""}
   <h2 id="s-feil">Vanlige feil</h2><ul>${t.feil.map(f=>`<li>${f}</li>`).join("")}</ul>
