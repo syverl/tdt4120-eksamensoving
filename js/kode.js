@@ -89,7 +89,7 @@ function delBlokker(tekst){
   const res = []; let cur = null;
   for (const line of tekst.split("\n")){
     if (!line.trim()){ cur = null; continue; }
-    if (!cur){ cur = {navn: (line.match(/^([A-Z][A-Z-]*)/) || [, ""])[1], linjer: []}; res.push(cur); }
+    if (!cur){ cur = {navn: (line.match(/^([A-Z][A-Z′-]*)/) || [, ""])[1], linjer: []}; res.push(cur); }
     cur.linjer.push(line);
   }
   return res;
@@ -236,15 +236,15 @@ V.push({id:"ko", navn:"Enqueue/Dequeue", t:"T02", blokker:["ENQUEUE", "DEQUEUE"]
       if (m === 0) throw new Error("DEQUEUE på tom kø (underflyt). Endre operasjonene.");
       const x = Q[head - 1]; snap("DEQUEUE", 1, `DEQUEUE: x = Q[${head}] = ${x}.`, {[head]: "hl"});
       const gml = head; m--;
-      if (head === size){ head = 1; snap("DEQUEUE", 2, `head var ${size} = Q.size, så head = 1 (rundt).`); }
-      else { head++; snap("DEQUEUE", 3, `head = ${head}.`); }
-      snap("DEQUEUE", 4, `return ${x}. Plass ${gml} er nå utenfor køen (verdien står igjen i tabellen, men teller ikke).`);
+      if (head === size){ snap("DEQUEUE", 2, `head = ${size} = Q.size.`); head = 1; snap("DEQUEUE", 3, "head = 1 (rundt)."); }
+      else { snap("DEQUEUE", 2, `head = ${head} ≠ Q.size.`); head++; snap("DEQUEUE", 4, `head = ${head}.`); }
+      snap("DEQUEUE", 5, `return ${x}. Plass ${gml} er nå utenfor køen (verdien står igjen i tabellen, men teller ikke).`);
     } else {
       const x = Number(o); if (!Number.isInteger(x)) throw new Error(`Ukjent operasjon «${o}».`);
       if (m === size - 1) throw new Error(`Køen er full (${size - 1} elementer) før ENQUEUE(${x}).`);
       Q[tail - 1] = x; m++; snap("ENQUEUE", 1, `ENQUEUE(${x}): Q[${tail}] = ${x}.`, {[tail]: "hl"});
-      if (tail === size){ tail = 1; snap("ENQUEUE", 2, `tail var ${size} = Q.size, så tail = 1 (rundt).`); }
-      else { tail++; snap("ENQUEUE", 3, `tail = ${tail}.`); }
+      if (tail === size){ snap("ENQUEUE", 2, `tail = ${size} = Q.size.`); tail = 1; snap("ENQUEUE", 3, "tail = 1 (rundt)."); }
+      else { snap("ENQUEUE", 2, `tail = ${tail} ≠ Q.size.`); tail++; snap("ENQUEUE", 4, `tail = ${tail}.`); }
     }
   }
   snap("ENQUEUE", 0, `Ferdig. Køen inneholder ${m} element${m === 1 ? "" : "er"}.`);
@@ -252,50 +252,67 @@ V.push({id:"ko", navn:"Enqueue/Dequeue", t:"T02", blokker:["ENQUEUE", "DEQUEUE"]
  }});
 
 // T02 Hashing med kjeding
-V.push({id:"hash", navn:"Hashing med kjeding", t:"T02", blokker:["CHAINED-HASH-INSERT"],
+V.push({id:"hash", navn:"Hashing med kjeding", t:"T02", blokker:["CHAINED-HASH-INSERT", "CHAINED-HASH-SEARCH", "CHAINED-HASH-DELETE"],
  inn:[{k:"keys", lab:"Nøkler som settes inn", def:"10 22 31 4 15 28 20", tilf:() => unike(7, 1, 60).join(" ")}, {k:"m", lab:"m (h(k) = k mod m)", def:"5", tilf:() => String(R(4, 7))}],
  lag({keys, m}){
   const K = tall(keys, "Nøkler", {min: 0, max: 999, len: [1, 12]}), M = tall(m, "m", {min: 2, max: 11, len: [1, 1]})[0];
   const T = Array.from({length: M}, () => []), S = [];
-  const snap = (l, note, slot = null, hl = null) => S.push({b:"CHAINED-HASH-INSERT", l, note, kjeder:{n:`T[0..${M - 1}], h(k) = k mod ${M}`, rader:T.map((v, i) => ({lab:`T[${i}]`, v:v.slice(), c: i === slot ? "hl" : "", hl: i === slot ? hl : null}))}, vars:{m: M, n: T.reduce((s, v) => s + v.length, 0), "α = n/m": (T.reduce((s, v) => s + v.length, 0) / M).toFixed(2)}});
-  snap(0, `Tom tabell med ${M} plasser.`);
-  for (const k of K){ const h = k % M; T[h].unshift(k); snap(1, `INSERT ${k}: h(${k}) = ${k} mod ${M} = ${h}. Sett inn først i listen T[${h}] (O(1)).`, h, 0); }
+  const snap = (b, l, note, slot = null, hl = null) => S.push({b:"CHAINED-HASH-" + b, l, note, kjeder:{n:`T[0..${M - 1}], h(k) = k mod ${M}`, rader:T.map((v, i) => ({lab:`T[${i}]`, v:v.slice(), c: i === slot ? "hl" : "", hl: i === slot ? hl : null}))}, vars:{m: M, n: T.reduce((s, v) => s + v.length, 0), "α = n/m": (T.reduce((s, v) => s + v.length, 0) / M).toFixed(2)}});
+  snap("INSERT", 0, `Tom tabell med ${M} plasser.`);
+  for (const k of K){ const h = k % M; T[h].unshift(k); snap("INSERT", 1, `INSERT ${k}: h(${k}) = ${k} mod ${M} = ${h}. Sett inn først i listen T[${h}] (O(1)).`, h, 0); }
   const finnes = K[Math.floor(K.length / 2)], mangler = (() => { let x = 1; while (K.includes(x)) x++; return x; })();
   for (const k of [finnes, mangler]){
     const h = k % M; const L = T[h];
-    for (let i = 0; i < L.length; i++){ snap(2, `SEARCH ${k}: h(${k}) = ${h}. Sammenlign med ${L[i]}${L[i] === k ? ": funnet!" : "."}`, h, i); if (L[i] === k) break; }
-    if (!L.includes(k)) snap(2, `SEARCH ${k}: kom til slutten av T[${h}], så ${k} finnes ikke. Antall sammenligninger = lengden på listen.`, h);
+    for (let i = 0; i < L.length; i++){ snap("SEARCH", 1, `SEARCH ${k}: h(${k}) = ${h}. LIST-SEARCH sammenligner med ${L[i]}${L[i] === k ? ": funnet!" : "."}`, h, i); if (L[i] === k) break; }
+    if (!L.includes(k)) snap("SEARCH", 1, `SEARCH ${k}: kom til slutten av T[${h}], så ${k} finnes ikke. Antall sammenligninger = lengden på listen.`, h);
   }
   const d = K[1] ?? K[0], hd = d % M; const ix = T[hd].indexOf(d);
-  snap(3, `DELETE ${d}: med en peker til elementet og dobbeltlenket liste tar det O(1).`, hd, ix);
-  T[hd].splice(ix, 1); snap(3, `${d} er fjernet fra T[${hd}].`, hd);
+  snap("DELETE", 1, `DELETE ${d}: med en peker til elementet og dobbeltlenket liste tar LIST-DELETE O(1).`, hd, ix);
+  T[hd].splice(ix, 1); snap("DELETE", 1, `${d} er fjernet fra T[${hd}].`, hd);
   return S;
  }});
 
 // T03 Merge-Sort
-V.push({id:"merge-sort", navn:"Merge-Sort", t:"T03", blokker:["MERGE-SORT"],
+V.push({id:"merge-sort", navn:"Merge-Sort", t:"T03", blokker:["MERGE-SORT", "MERGE"],
  inn:[{k:"A", lab:"Tabell A", def:"5 2 4 7 1 3 2 6", tilf:() => tilf(8, 1, 30)}],
  lag({A}){
-  const a = [null, ...tall(A, "A", {len: [1, 12]})], n = a.length - 1, S = [], stack = [];
-  const snap = (l, note, p, r, q = null, ekstra = {}) => { const c = {}; for (let k = 1; k <= n; k++) c[k] = k < p || k > r ? "dim" : ""; Object.assign(c, ekstra.c || {});
-    S.push({l, note, stack: stack.slice(), arrs:[{n:"A", v:a.slice(1), p:{p, q, r}, c}, ...(ekstra.arrs || [])], vars:{p, q: q ?? "–", r}}); };
-  const ms = (p, r) => {
-    stack.push(`MERGE-SORT(A, ${p}, ${r})`);
-    if (p >= r){ snap(1, `p = ${p} ≥ r = ${r}: ett element er alltid sortert. Returner.`, p, r); stack.pop(); return; }
-    snap(1, `p = ${p} < r = ${r}, så vi deler.`, p, r);
-    const q = Math.floor((p + r) / 2); snap(2, `q = ⌊(${p} + ${r})/2⌋ = ${q}.`, p, r, q);
-    snap(3, `Sorter venstre halvdel A[${p}..${q}] rekursivt.`, p, r, q); ms(p, q);
-    snap(4, `Sorter høyre halvdel A[${q + 1}..${r}] rekursivt.`, p, r, q); ms(q + 1, r);
-    const L = a.slice(p, q + 1), Rr = a.slice(q + 1, r + 1);
-    const c = {}; for (let k = p; k <= r; k++) c[k] = "src";
-    snap(5, `MERGE: fletter de sorterte delene L = ⟨${L.join(", ")}⟩ og R = ⟨${Rr.join(", ")}⟩. Ta alltid det minste av de to første (venstre ved likhet, så sorteringen er stabil).`, p, r, q, {c, arrs:[{n:"L", v:L, b:1, uten:true}, {n:"R", v:Rr, b:1, uten:true}]});
-    let i = 0, j = 0; for (let k = p; k <= r; k++) a[k] = j >= Rr.length || (i < L.length && L[i] <= Rr[j]) ? L[i++] : Rr[j++];
-    const c2 = {}; for (let k = p; k <= r; k++) c2[k] = "ok";
-    snap(5, `Etter MERGE er A[${p}..${r}] sortert: ⟨${a.slice(p, r + 1).join(", ")}⟩.`, p, r, q, {c: c2});
+  const a = [null, ...tall(A, "A", {len: [1, 10]})], n = a.length - 1, S = [], stack = [];
+  const snap = (b, l, note, p, r, q = null, ekstra = {}) => { const c = {}; for (let k = 1; k <= n; k++) c[k] = k < p || k > r ? "dim" : ""; Object.assign(c, ekstra.c || {});
+    S.push({b, l, note, stack: stack.slice(), arrs:[{n:"A", v:a.slice(1), p:{p, q, r, ...(ekstra.p || {})}, c}, ...(ekstra.arrs || [])], vars:{p, q: q ?? "–", r, ...(ekstra.vars || {})}}); };
+  const merge = (p, q, r) => {
+    stack.push(`MERGE(A, ${p}, ${q}, ${r})`);
+    const L = [...a.slice(p, q + 1), Infinity], Rr = [...a.slice(q + 1, r + 1), Infinity]; let i = 0, j = 0;
+    const lr = (hi = null, hj = null) => [{n:"L", v:L, b:1, uten:true, p:{i: i + 1}, c: hi === null ? {} : {[hi + 1]: "hl"}}, {n:"R", v:Rr, b:1, uten:true, p:{j: j + 1}, c: hj === null ? {} : {[hj + 1]: "hl"}}];
+    const ferdig = k => { const c = {}; for (let t = p; t < k; t++) c[t] = "ok"; return c; };
+    snap("MERGE", 1, `Kopier A[${p}..${q}] til L og A[${q + 1}..${r}] til R, hver med ∞ bakerst som vaktpost.`, p, r, q, {arrs: lr()});
+    for (let k = p; k <= r; k++){
+      snap("MERGE", 2, `k = ${k}.`, p, r, q, {arrs: lr(), p:{k}, c: ferdig(k), vars:{k}});
+      if (L[i] <= Rr[j]){
+        snap("MERGE", 3, `L[${i + 1}] = ${fmt(L[i])} ≤ R[${j + 1}] = ${fmt(Rr[j])}.`, p, r, q, {arrs: lr(i, j), p:{k}, c: ferdig(k), vars:{k}});
+        a[k] = L[i]; snap("MERGE", 4, `A[${k}] = ${a[k]}.`, p, r, q, {arrs: lr(i), p:{k}, c: {...ferdig(k), [k]: "hl"}, vars:{k}});
+        i++; snap("MERGE", 5, `i = ${i + 1}.`, p, r, q, {arrs: lr(), p:{k}, c: ferdig(k + 1), vars:{k}});
+      } else {
+        snap("MERGE", 3, `L[${i + 1}] = ${fmt(L[i])} > R[${j + 1}] = ${fmt(Rr[j])}.`, p, r, q, {arrs: lr(i, j), p:{k}, c: ferdig(k), vars:{k}});
+        a[k] = Rr[j]; snap("MERGE", 6, `A[${k}] = ${a[k]}.`, p, r, q, {arrs: lr(null, j), p:{k}, c: {...ferdig(k), [k]: "hl"}, vars:{k}});
+        j++; snap("MERGE", 7, `j = ${j + 1}.`, p, r, q, {arrs: lr(), p:{k}, c: ferdig(k + 1), vars:{k}});
+      }
+    }
     stack.pop();
   };
-  snap(0, `Kall MERGE-SORT(A, 1, ${n}).`, 1, n); ms(1, n);
-  snap(0, `Ferdig: A = ⟨${a.slice(1).join(", ")}⟩.`, 1, n);
+  const ms = (p, r) => {
+    stack.push(`MERGE-SORT(A, ${p}, ${r})`);
+    if (p >= r){ snap("MERGE-SORT", 1, `p = ${p} ≥ r = ${r}: høyst ett element, som alltid er sortert.`, p, r); snap("MERGE-SORT", 2, "return.", p, r); stack.pop(); return; }
+    snap("MERGE-SORT", 1, `p = ${p} < r = ${r}, så vi deler.`, p, r);
+    const q = Math.floor((p + r) / 2); snap("MERGE-SORT", 3, `q = ⌊(${p} + ${r})/2⌋ = ${q}.`, p, r, q);
+    snap("MERGE-SORT", 4, `Sorter venstre halvdel A[${p}..${q}] rekursivt.`, p, r, q); ms(p, q);
+    snap("MERGE-SORT", 5, `Sorter høyre halvdel A[${q + 1}..${r}] rekursivt.`, p, r, q); ms(q + 1, r);
+    snap("MERGE-SORT", 6, `Flett de to sorterte delene.`, p, r, q); merge(p, q, r);
+    const c2 = {}; for (let k = p; k <= r; k++) c2[k] = "ok";
+    snap("MERGE-SORT", 6, `Etter MERGE er A[${p}..${r}] sortert: ⟨${a.slice(p, r + 1).join(", ")}⟩.`, p, r, q, {c: c2});
+    stack.pop();
+  };
+  snap("MERGE-SORT", 0, `Kall MERGE-SORT(A, 1, ${n}).`, 1, n); ms(1, n);
+  snap("MERGE-SORT", 0, `Ferdig: A = ⟨${a.slice(1).join(", ")}⟩. Ved likhet tas L først, så sorteringen er stabil.`, 1, n);
   return S;
  }});
 
@@ -307,18 +324,19 @@ V.push({id:"partition", navn:"Partition (Quicksort)", t:"T03", blokker:["PARTITI
   const col = (ekstra = {}) => { const c = {}; if (i !== null) for (let k = p; k <= i; k++) c[k] = "ok"; if (j !== null) for (let k = i + 1; k < j; k++) c[k] = "src"; c[r] = "piv"; return Object.assign(c, ekstra); };
   const snap = (l, note, ek) => S.push({l, note, arrs:[{n:"A", v:a.slice(1), p:{i: i !== null && i >= p ? i : null, j, r}, c:col(ek)}], vars:{p, r, x: x ?? "–", i: i ?? "–", j: j ?? "–"}});
   snap(0, "Rødt er pivot. Grønt blir elementer ≤ x, blått elementer > x.");
-  x = a[r]; i = p - 1; snap(1, `x = A[${r}] = ${x}, i = ${i}.`);
+  x = a[r]; snap(1, `x = A[${r}] = ${x}.`);
+  i = p - 1; snap(2, `i = ${i}.`);
   for (j = p; j <= r - 1; j++){
-    snap(2, `j = ${j}.`);
-    if (a[j] <= x){ snap(3, `A[${j}] = ${a[j]} ≤ x = ${x}: hører til venstre del.`, {[j]: "hl"}); i++; [a[i], a[j]] = [a[j], a[i]]; snap(4, `i = ${i}, bytt A[${i}] og A[${j}].`, {[i]: "hl"}); }
-    else snap(3, `A[${j}] = ${a[j]} > x = ${x}: blir stående i høyre del.`, {[j]: "hl"});
+    snap(3, `j = ${j}.`);
+    if (a[j] <= x){ snap(4, `A[${j}] = ${a[j]} ≤ x = ${x}: hører til venstre del.`, {[j]: "hl"}); i++; snap(5, `i = ${i}.`, {[j]: "hl"}); [a[i], a[j]] = [a[j], a[i]]; snap(6, `Bytt A[${i}] og A[${j}].`, {[i]: "hl"}); }
+    else snap(4, `A[${j}] = ${a[j]} > x = ${x}: blir stående i høyre del.`, {[j]: "hl"});
   }
   const jj = j; j = null;
-  snap(2, `j = ${jj} = r, så løkka er ferdig.`);
+  snap(3, `j = ${jj} = r, så løkka er ferdig.`);
   [a[i + 1], a[r]] = [a[r], a[i + 1]];
   const c = {}; for (let k = p; k <= i; k++) c[k] = "ok"; for (let k = i + 2; k <= r; k++) c[k] = "src"; c[i + 1] = "piv";
-  S.push({l: 5, note: `Bytt A[${i + 1}] og A[${r}]: pivoten står nå på sin endelige plass ${i + 1}.`, arrs:[{n:"A", v:a.slice(1), p:{i, "q": i + 1}, c}], vars:{p, r, x, i}});
-  S.push({l: 6, note: `return q = ${i + 1}. Alt til venstre er ≤ ${x} og alt til høyre er > ${x}. Quicksort fortsetter rekursivt på A[${p}..${i}] og A[${i + 2}..${r}].`, arrs:[{n:"A", v:a.slice(1), p:{q: i + 1}, c}], vars:{p, r, x, q: i + 1}});
+  S.push({l: 7, note: `Bytt A[${i + 1}] og A[${r}]: pivoten står nå på sin endelige plass ${i + 1}.`, arrs:[{n:"A", v:a.slice(1), p:{i, "q": i + 1}, c}], vars:{p, r, x, i}});
+  S.push({l: 8, note: `return q = ${i + 1}. Alt til venstre er ≤ ${x} og alt til høyre er > ${x}. Quicksort fortsetter rekursivt på A[${p}..${i}] og A[${i + 2}..${r}].`, arrs:[{n:"A", v:a.slice(1), p:{q: i + 1}, c}], vars:{p, r, x, q: i + 1}});
   return S;
  }});
 
@@ -332,14 +350,14 @@ V.push({id:"bisect", navn:"Bisect (binærsøk)", t:"T03", blokker:["BISECT"],
   let svar = null;
   const bs = (p, r) => {
     stack.push(`BISECT(A, ${p}, ${r}, ${val})`);
-    if (p > r){ snap(1, `p = ${p} > r = ${r}: tomt område, ${val} finnes ikke. return NIL.`, p, r); svar = "NIL"; return; }
+    if (p > r){ snap(1, `p = ${p} > r = ${r}: tomt område.`, p, r); snap(8, `${val} finnes ikke: return NIL.`, p, r); svar = "NIL"; return; }
     snap(1, `p = ${p} ≤ r = ${r}: fortsett.`, p, r);
     const q = Math.floor((p + r) / 2); snap(2, `q = ⌊(${p} + ${r})/2⌋ = ${q}, A[${q}] = ${a[q]}.`, p, r, q, {[q]: "hl"});
-    if (val === a[q]){ snap(3, `v = A[${q}]: funnet! return ${q}.`, p, r, q, {[q]: "ok"}); svar = q; return; }
+    if (val === a[q]){ snap(3, `v = A[${q}] = ${val}.`, p, r, q, {[q]: "ok"}); snap(4, `Funnet! return ${q}.`, p, r, q, {[q]: "ok"}); svar = q; return; }
     snap(3, `v = ${val} ≠ A[${q}] = ${a[q]}.`, p, r, q, {[q]: "hl"});
-    if (val < a[q]){ snap(4, `v < A[${q}]: søk i venstre halvdel A[${p}..${q - 1}].`, p, r, q, {[q]: "hl"}); return bs(p, q - 1); }
-    snap(4, `v > A[${q}], så ikke venstre halvdel.`, p, r, q, {[q]: "hl"});
-    snap(5, `Søk i høyre halvdel A[${q + 1}..${r}].`, p, r, q, {[q]: "hl"}); return bs(q + 1, r);
+    if (val < a[q]){ snap(5, `v < A[${q}].`, p, r, q, {[q]: "hl"}); snap(6, `Søk i venstre halvdel A[${p}..${q - 1}].`, p, r, q, {[q]: "hl"}); return bs(p, q - 1); }
+    snap(5, `v > A[${q}], så ikke venstre halvdel.`, p, r, q, {[q]: "hl"});
+    snap(7, `Søk i høyre halvdel A[${q + 1}..${r}].`, p, r, q, {[q]: "hl"}); return bs(q + 1, r);
   };
   bs(1, n);
   S.push({l: 0, note: `Resultat: ${svar}. Hvert kall halverer området, så det blir høyst ⌊lg n⌋ + 1 = ${Math.floor(Math.log2(n)) + 1} sammenligninger med A[q].`, arrs: S[S.length - 1].arrs, vars: S[S.length - 1].vars});
@@ -354,15 +372,16 @@ V.push({id:"counting-sort", navn:"Counting-Sort", t:"T04", blokker:["COUNTING-SO
   const C = Array(k + 1).fill(""), B = Array(n).fill(""); let vars = {n, k};
   const snap = (l, note, cA = {}, cC = {}, cB = {}, p = {}) => S.push({l, note, arrs:[{n:"A", v:a.slice(1), c:cA, p:p.A || {}}, {n:"C", v:C.slice(), b:0, c:cC}, {n:"B", v:B.slice(), c:cB}], vars:{...vars}});
   snap(0, `k = største verdi = ${k}.`);
-  C.fill(0); snap(1, `Lag B[1..${n}] og C[0..${k}] fylt med 0.`);
-  for (let j = 1; j <= n; j++){ C[a[j]]++; vars = {n, k, j}; snap(2, `A[${j}] = ${a[j]}, så C[${a[j]}] = ${C[a[j]]}.`, {[j]: "hl"}, {[a[j]]: "hl"}, {}, {A: {j}}); }
-  for (let i = 1; i <= k; i++){ C[i] += C[i - 1]; vars = {n, k, i}; snap(3, `C[${i}] = C[${i}] + C[${i - 1}] = ${C[i]}: ${C[i]} elementer er ≤ ${i}.`, {}, {[i]: "hl", [i - 1]: "src"}); }
+  snap(1, `Lag B[1..${n}] og C[0..${k}].`);
+  for (let i = 0; i <= k; i++){ vars = {n, k, i}; if (!i) snap(2, "i går fra 0 til k.", {}, {0: "hl"}); C[i] = 0; snap(3, `C[${i}] = 0.`, {}, {[i]: "hl"}); }
+  for (let j = 1; j <= n; j++){ vars = {n, k, j}; snap(4, `j = ${j}.`, {[j]: "hl"}, {}, {}, {A: {j}}); C[a[j]]++; snap(5, `A[${j}] = ${a[j]}, så C[${a[j]}] = ${C[a[j]]}.`, {[j]: "hl"}, {[a[j]]: "hl"}, {}, {A: {j}}); }
+  for (let i = 1; i <= k; i++){ vars = {n, k, i}; snap(6, `i = ${i}.`, {}, {[i]: "hl"}); C[i] += C[i - 1]; snap(7, `C[${i}] = C[${i}] + C[${i - 1}] = ${C[i]}: ${C[i]} elementer er ≤ ${i}.`, {}, {[i]: "hl", [i - 1]: "src"}); }
   for (let j = n; j >= 1; j--){
-    vars = {n, k, j}; snap(4, `j = ${j} (vi går baklengs).`, {[j]: "hl"}, {}, {}, {A: {j}}); const pos = C[a[j]]; B[pos - 1] = a[j];
-    snap(5, `A[${j}] = ${a[j]}: C[${a[j]}] = ${pos}, så B[${pos}] = ${a[j]}.`, {[j]: "hl"}, {[a[j]]: "src"}, {[pos]: "hl"}, {A: {j}});
-    C[a[j]]--; snap(6, `C[${a[j]}] = ${C[a[j]]}. Neste ${a[j]} havner én plass til venstre, så like verdier beholder rekkefølgen (stabil).`, {[j]: "ok"}, {[a[j]]: "hl"}, {}, {A: {j}});
+    vars = {n, k, j}; snap(8, `j = ${j} (vi går baklengs).`, {[j]: "hl"}, {}, {}, {A: {j}}); const pos = C[a[j]]; B[pos - 1] = a[j];
+    snap(9, `A[${j}] = ${a[j]}: C[${a[j]}] = ${pos}, så B[${pos}] = ${a[j]}.`, {[j]: "hl"}, {[a[j]]: "src"}, {[pos]: "hl"}, {A: {j}});
+    C[a[j]]--; snap(10, `C[${a[j]}] = ${C[a[j]]}. Neste ${a[j]} havner én plass til venstre, så like verdier beholder rekkefølgen (stabil).`, {[j]: "ok"}, {[a[j]]: "hl"}, {}, {A: {j}});
   }
-  vars = {n, k}; snap(7, `return B = ⟨${B.join(", ")}⟩. Kjøretid Θ(n + k).`, {}, {}, Object.fromEntries(B.map((_, i) => [i + 1, "ok"])));
+  vars = {n, k}; snap(11, `return B = ⟨${B.join(", ")}⟩. Kjøretid Θ(n + k).`, {}, {}, Object.fromEntries(B.map((_, i) => [i + 1, "ok"])));
   return S;
  }});
 
@@ -387,17 +406,18 @@ V.push({id:"radix-sort", navn:"Radix-Sort", t:"T04", blokker:["RADIX-SORT"],
 function heapify(a, hs, i0, S, stack, snap){
   const h = i => {
     stack.push(`MAX-HEAPIFY(A, ${i})`);
-    const l = 2 * i, r = 2 * i + 1; let st = i;
-    snap("MAX-HEAPIFY", 1, `l = ${l}, r = ${r}, størst = ${i} (A[${i}] = ${a[i - 1]}).`, {[i]: "hl"}, {i, l, r});
-    if (l <= hs && a[l - 1] > a[st - 1]){ st = l; snap("MAX-HEAPIFY", 2, `A[${l}] = ${a[l - 1]} > A[${i}] = ${a[i - 1]}, så størst = ${l}.`, {[i]: "hl", [l]: "src"}, {i, l, r, størst: st}); }
-    else snap("MAX-HEAPIFY", 2, l <= hs ? `A[${l}] = ${a[l - 1]} er ikke større. størst = ${st}.` : `l = ${l} > heap-size: ingen venstre barn.`, {[i]: "hl", ...(l <= hs ? {[l]: "src"} : {})}, {i, l, r, størst: st});
-    if (r <= hs && a[r - 1] > a[st - 1]){ st = r; snap("MAX-HEAPIFY", 3, `A[${r}] = ${a[r - 1]} er størst, så størst = ${r}.`, {[i]: "hl", [r]: "src"}, {i, l, r, størst: st}); }
-    else snap("MAX-HEAPIFY", 3, r <= hs ? `A[${r}] = ${a[r - 1]} er ikke større. størst = ${st}.` : `r = ${r} > heap-size: ingen høyre barn.`, {[i]: "hl", ...(r <= hs ? {[r]: "src"} : {})}, {i, l, r, størst: st});
-    if (st !== i){
-      snap("MAX-HEAPIFY", 4, `størst = ${st} ≠ i = ${i}: haug-egenskapen er brutt.`, {[i]: "hl", [st]: "src"}, {i, størst: st});
-      [a[i - 1], a[st - 1]] = [a[st - 1], a[i - 1]]; snap("MAX-HEAPIFY", 5, `Bytt A[${i}] og A[${st}].`, {[i]: "ok", [st]: "hl"}, {i, størst: st});
-      snap("MAX-HEAPIFY", 6, `Fortsett nedover fra ${st}.`, {[st]: "hl"}, {i, størst: st}); h(st);
-    } else snap("MAX-HEAPIFY", 4, `størst = i: undertreet med rot ${i} er en max-haug. Ferdig.`, {[i]: "ok"}, {i, størst: st});
+    const l = 2 * i, r = 2 * i + 1; let m;
+    snap("MAX-HEAPIFY", 1, `l = LEFT(${i}) = ${l}.`, {[i]: "hl"}, {i, l});
+    snap("MAX-HEAPIFY", 2, `r = RIGHT(${i}) = ${r}.`, {[i]: "hl"}, {i, l, r});
+    if (l <= hs && a[l - 1] > a[i - 1]){ snap("MAX-HEAPIFY", 3, `A[${l}] = ${a[l - 1]} > A[${i}] = ${a[i - 1]}.`, {[i]: "hl", [l]: "src"}, {i, l, r}); m = l; snap("MAX-HEAPIFY", 4, `m = ${l}.`, {[i]: "hl", [m]: "src"}, {i, l, r, m}); }
+    else { snap("MAX-HEAPIFY", 3, l <= hs ? `A[${l}] = ${a[l - 1]} er ikke større enn A[${i}] = ${a[i - 1]}.` : `l = ${l} > heap-size: ingen venstre barn.`, {[i]: "hl", ...(l <= hs ? {[l]: "src"} : {})}, {i, l, r}); m = i; snap("MAX-HEAPIFY", 5, `m = ${i}.`, {[i]: "hl"}, {i, l, r, m}); }
+    if (r <= hs && a[r - 1] > a[m - 1]){ snap("MAX-HEAPIFY", 6, `A[${r}] = ${a[r - 1]} > A[${m}] = ${a[m - 1]}.`, {[i]: "hl", [r]: "src"}, {i, l, r, m}); m = r; snap("MAX-HEAPIFY", 7, `m = ${r}.`, {[i]: "hl", [m]: "src"}, {i, l, r, m}); }
+    else snap("MAX-HEAPIFY", 6, r <= hs ? `A[${r}] = ${a[r - 1]} er ikke større enn A[${m}] = ${a[m - 1]}.` : `r = ${r} > heap-size: ingen høyre barn.`, {[i]: "hl", ...(r <= hs ? {[r]: "src"} : {})}, {i, l, r, m});
+    if (m !== i){
+      snap("MAX-HEAPIFY", 8, `m = ${m} ≠ i = ${i}: haug-egenskapen er brutt.`, {[i]: "hl", [m]: "src"}, {i, m});
+      [a[i - 1], a[m - 1]] = [a[m - 1], a[i - 1]]; snap("MAX-HEAPIFY", 9, `Bytt A[${i}] og A[${m}].`, {[i]: "ok", [m]: "hl"}, {i, m});
+      snap("MAX-HEAPIFY", 10, `Fortsett nedover fra ${m}.`, {[m]: "hl"}, {i, m}); h(m);
+    } else snap("MAX-HEAPIFY", 8, `m = i: undertreet med rot ${i} er en max-haug. Ferdig.`, {[i]: "ok"}, {i, m});
     stack.pop();
   };
   h(i0);
@@ -420,7 +440,8 @@ V.push({id:"build-max-heap", navn:"Build-Max-Heap", t:"T05", blokker:["BUILD-MAX
   stack.push(`BUILD-MAX-HEAP(A, ${n})`);
   snap("BUILD-MAX-HEAP", 1, `heap-size = ${n}. Bladene (${Math.floor(n / 2) + 1}..${n}) er allerede hauger.`);
   for (let i = Math.floor(n / 2); i >= 1; i--){
-    snap("BUILD-MAX-HEAP", 2, `i = ${i}: kall MAX-HEAPIFY(A, ${i}).`, {[i]: "hl"}, {i});
+    snap("BUILD-MAX-HEAP", 2, `i = ${i}.`, {[i]: "hl"}, {i});
+    snap("BUILD-MAX-HEAP", 3, `Kall MAX-HEAPIFY(A, ${i}).`, {[i]: "hl"}, {i});
     heapify(a, n, i, S, stack, (b, l, note, c, v) => snap(b, l, note, c, v));
   }
   stack.pop();
@@ -429,50 +450,69 @@ V.push({id:"build-max-heap", navn:"Build-Max-Heap", t:"T05", blokker:["BUILD-MAX
  }});
 
 // T05 Tree-Search
-V.push({id:"tree-search", navn:"Tree-Search (BST)", t:"T05", blokker:["TREE-SEARCH"],
- inn:[{k:"keys", lab:"Nøkler (settes inn i denne rekkefølgen)", def:"15 6 18 3 7 17 20 2 4 13 9", tilf:() => unike(11, 1, 50).join(" ")}, {k:"k", lab:"Søk etter k", def:"13", tilf:() => String(R(1, 50))}],
- lag({keys, k}){
-  const K = tall(keys, "Nøkler", {len: [1, 15]}), kk = tall(k, "k", {len: [1, 1]})[0], nodes = {}, S = []; let root = null;
+V.push({id:"tree-search", navn:"Tree-Search (BST)", t:"T05", blokker:["ITERATIVE-TREE-SEARCH", "TREE-SEARCH"],
+ inn:[{k:"keys", lab:"Nøkler (settes inn i denne rekkefølgen)", def:"15 6 18 3 7 17 20 2 4 13 9", tilf:() => unike(11, 1, 50).join(" ")}, {k:"k", lab:"Søk etter k", def:"13", tilf:() => String(R(1, 50))}, {k:"mod", lab:"Variant: iterativ eller rekursiv", def:"iterativ", tilf:() => ["iterativ", "rekursiv"][R(0, 1)]}],
+ lag({keys, k, mod}){
+  const K = tall(keys, "Nøkler", {len: [1, 15]}), kk = tall(k, "k", {len: [1, 1]})[0], nodes = {}, S = [], stack = []; let root = null;
+  const m = String(mod ?? "iterativ").trim(); if (!["iterativ", "rekursiv"].includes(m)) throw new Error("Variant må være iterativ eller rekursiv.");
   K.forEach((v, idx) => { const id = "n" + idx; nodes[id] = {t: v, l: null, r: null}; if (root === null){ root = id; return; } let x = root; for (;;){ const side = v < nodes[x].t ? "l" : "r"; if (nodes[x][side] === null){ nodes[x][side] = id; break; } x = nodes[x][side]; } });
   const sti = [];
-  const snap = (l, note, x) => { const c = {}; sti.forEach(s => c[s] = "ok"); if (x) c[x] = "aktiv"; S.push({l, note, tre:{roots:[root], nodes, c}, vars:{k: kk, "x.key": x ? nodes[x].t : "NIL"}}); };
-  let x = root; snap(0, `Søketreet er bygget ved å sette inn nøklene i rekkefølge. Start i roten.`, x);
-  for (;;){
-    if (x === null){ snap(1, "x = NIL: k finnes ikke i treet.", null); break; }
-    if (nodes[x].t === kk){ snap(1, `k = x.key = ${kk}: løkka stopper.`, x); break; }
-    snap(1, `x.key = ${nodes[x].t} ≠ ${kk}, fortsett.`, x);
-    const g = kk < nodes[x].t; sti.push(x); const nx = g ? nodes[x].l : nodes[x].r;
-    snap(2, `${kk} ${g ? "<" : ">"} ${nodes[x].t}, så gå til ${g ? "venstre" : "høyre"}${nx === null ? " (NIL)" : ""}.`, nx); x = nx;
+  const snap = (b, l, note, x) => { const c = {}; sti.forEach(s => c[s] = "ok"); if (x) c[x] = "aktiv"; S.push({b, l, note, stack: stack.slice(), tre:{roots:[root], nodes, c}, vars:{k: kk, "x.key": x ? nodes[x].t : "NIL"}}); };
+  if (m === "iterativ"){
+    const B = "ITERATIVE-TREE-SEARCH"; let x = root; snap(B, 0, `Søketreet er bygget ved å sette inn nøklene i rekkefølge. x = roten.`, x);
+    for (;;){
+      if (x === null){ snap(B, 1, "x = NIL: løkka stopper.", null); break; }
+      if (nodes[x].t === kk){ snap(B, 1, `k = x.key = ${kk}: løkka stopper.`, x); break; }
+      snap(B, 1, `x.key = ${nodes[x].t} ≠ ${kk}, fortsett.`, x);
+      const g = kk < nodes[x].t; sti.push(x); const nx = g ? nodes[x].l : nodes[x].r;
+      snap(B, 2, `${kk} ${g ? "<" : ">"} ${nodes[x].t}.`, x);
+      snap(B, g ? 3 : 4, `Gå til ${g ? "venstre" : "høyre"}${nx === null ? " (NIL)" : ""}.`, nx); x = nx;
+    }
+    snap(B, 5, `return ${x === null ? "NIL" : "noden med nøkkel " + kk}. Kjøretid O(h), her ${sti.length + 1} besøkte nivåer.`, x);
+  } else {
+    const B = "TREE-SEARCH";
+    const ts = x => {
+      stack.push(`TREE-SEARCH(${x === null ? "NIL" : nodes[x].t}, ${kk})`);
+      if (x === null || nodes[x].t === kk){ snap(B, 1, x === null ? "x = NIL." : `k = x.key = ${kk}.`, x); snap(B, 2, `return ${x === null ? "NIL" : "x"}.`, x); stack.pop(); return x; }
+      snap(B, 1, `x.key = ${nodes[x].t} ≠ ${kk}.`, x); sti.push(x);
+      const g = kk < nodes[x].t; let res;
+      if (g){ snap(B, 3, `${kk} < ${nodes[x].t}.`, x); snap(B, 4, "Let videre i venstre undertre.", x); res = ts(nodes[x].l); }
+      else { snap(B, 3, `${kk} > ${nodes[x].t}.`, x); snap(B, 5, "Let videre i høyre undertre.", x); res = ts(nodes[x].r); }
+      stack.pop(); return res;
+    };
+    const x = ts(root);
+    snap(B, 0, `Resultat: ${x === null ? "NIL" : "noden med nøkkel " + kk}. Samme sti som den iterative versjonen, men med en kallstakk på dybde O(h).`, x);
   }
-  snap(3, `return ${x === null ? "NIL" : "noden med nøkkel " + kk}. Kjøretid O(h), her ${sti.length + 1} besøkte nivåer.`, x);
   return S;
  }});
 
 // T06 Memoized-Cut-Rod
-V.push({id:"cut-rod", navn:"Memoized-Cut-Rod", t:"T06", blokker:["MEMOIZED-CUT-ROD", "AUX"],
+V.push({id:"cut-rod", navn:"Memoized-Cut-Rod", t:"T06", blokker:["MEMOIZED-CUT-ROD", "MEMOIZED-CUT-ROD-AUX"],
  inn:[{k:"p", lab:"Priser p[1..n]", def:"1 5 8 9", tilf:() => { let s = 0; return Array.from({length: 5}, () => s += R(1, 6)).join(" "); }}],
  lag({p}){
-  const P = [null, ...tall(p, "p", {min: 0, max: 99, len: [1, 6]})], n = P.length - 1, r = Array(n + 1).fill(-Infinity), S = [], stack = [];
+  const P = [null, ...tall(p, "p", {min: 0, max: 99, len: [1, 6]})], n = P.length - 1, r = Array(n + 1).fill(""), S = [], stack = [], AUX = "MEMOIZED-CUT-ROD-AUX";
   const snap = (b, l, note, vars = {}, hl = null) => S.push({b, l, note, stack: stack.slice(), arrs:[{n:"p", v:P.slice(1)}, {n:"r", v:r.slice(), b:0, c: hl === null ? {} : {[hl]: "hl"}}], vars});
   stack.push(`MEMOIZED-CUT-ROD(p, ${n})`);
-  snap("MEMOIZED-CUT-ROD", 1, `r[0..${n}] = −∞ (ingen svar regnet ut ennå).`);
-  snap("MEMOIZED-CUT-ROD", 2, `return AUX(p, ${n}, r).`);
+  snap("MEMOIZED-CUT-ROD", 1, `Lag r[0..${n}].`);
+  for (let i = 0; i <= n; i++){ snap("MEMOIZED-CUT-ROD", 2, `i = ${i}.`, {i}, i); r[i] = -Infinity; snap("MEMOIZED-CUT-ROD", 3, `r[${i}] = −∞ (ikke regnet ut ennå).`, {i}, i); }
+  snap("MEMOIZED-CUT-ROD", 4, `return MEMOIZED-CUT-ROD-AUX(p, ${n}, r).`);
   const aux = m => {
     stack.push(`AUX(p, ${m}, r)`);
-    if (r[m] >= 0){ snap("AUX", 1, `r[${m}] = ${r[m]} er allerede regnet ut: return ${r[m]} (memoisering sparer arbeid).`, {n: m}, m); stack.pop(); return r[m]; }
-    snap("AUX", 1, `r[${m}] = −∞, må regnes ut.`, {n: m}, m);
+    if (r[m] >= 0){ snap(AUX, 1, `r[${m}] = ${r[m]} ≥ 0.`, {n: m}, m); snap(AUX, 2, `return r[${m}] = ${r[m]}: memoiseringen sparer arbeid.`, {n: m}, m); stack.pop(); return r[m]; }
+    snap(AUX, 1, `r[${m}] = −∞: må regnes ut.`, {n: m}, m);
     let q;
-    if (m === 0){ q = 0; snap("AUX", 2, "n = 0: q = 0.", {n: m, q}, m); }
+    if (m === 0){ snap(AUX, 3, "n = 0.", {n: m}, m); q = 0; snap(AUX, 4, "q = 0.", {n: m, q}, m); }
     else {
-      q = -Infinity; snap("AUX", 3, "q = −∞.", {n: m, q}, m);
+      snap(AUX, 3, `n = ${m} ≠ 0.`, {n: m}, m);
+      q = -Infinity; snap(AUX, 5, "q = −∞.", {n: m, q}, m);
       for (let i = 1; i <= m; i++){
-        snap("AUX", 4, `i = ${i}: første bit har lengde ${i}.`, {n: m, q, i}, m);
+        snap(AUX, 6, `i = ${i}: første bit har lengde ${i}.`, {n: m, q, i}, m);
         const v = P[i] + aux(m - i); const gml = q; q = Math.max(q, v);
-        snap("AUX", 5, `p[${i}] + r(${m - i}) = ${P[i]} + ${v - P[i]} = ${v}. q = max(${fmt(gml)}, ${v}) = ${q}.`, {n: m, q, i}, m);
+        snap(AUX, 7, `p[${i}] + r(${m - i}) = ${P[i]} + ${v - P[i]} = ${v}. q = max(${fmt(gml)}, ${v}) = ${q}.`, {n: m, q, i}, m);
       }
     }
-    r[m] = q; snap("AUX", 6, `r[${m}] = ${q}.`, {n: m, q}, m);
-    snap("AUX", 7, `return ${q}.`, {n: m, q}, m); stack.pop(); return q;
+    r[m] = q; snap(AUX, 8, `r[${m}] = ${q}.`, {n: m, q}, m);
+    snap(AUX, 9, `return ${q}.`, {n: m, q}, m); stack.pop(); return q;
   };
   const svar = aux(n); stack.pop();
   S.push({b:"MEMOIZED-CUT-ROD", l:0, note:`Beste inntekt for lengde ${n} er ${svar}. Θ(n²) fordi hvert delproblem løses én gang med O(n) valg.`, arrs:[{n:"p", v:P.slice(1)}, {n:"r", v:r.slice(), b:0, c:{[n]: "ok"}}], vars:{}});
@@ -484,22 +524,27 @@ V.push({id:"lcs", navn:"LCS-Length", t:"T06", blokker:["LCS-LENGTH"],
  inn:[{k:"X", lab:"X", def:"ABCBDAB", tilf:() => Array.from({length: 7}, () => "ABCD"[R(0, 3)]).join("")}, {k:"Y", lab:"Y", def:"BDCABA", tilf:() => Array.from({length: 6}, () => "ABCD"[R(0, 3)]).join("")}],
  lag({X, Y}){
   X = String(X).trim(); Y = String(Y).trim(); if (!X || !Y || X.length > 9 || Y.length > 9) throw new Error("X og Y må ha 1–9 tegn.");
-  const m = X.length, n = Y.length, c = Array.from({length: m + 1}, () => Array(n + 1).fill("")), S = [];
-  const snap = (l, note, cls = {}, vars = {}) => S.push({l, note, tabs:[{n:"c", hj:"", rh:["", ...X], ch:["", ...Y], v:c.map(r => r.slice()), c:cls}], vars:{m, n, ...vars}});
-  for (let i = 0; i <= m; i++) c[i][0] = 0; for (let j = 0; j <= n; j++) c[0][j] = 0;
-  snap(1, "Første rad og kolonne er 0 (LCS med en tom sekvens er tom).");
+  const m = X.length, n = Y.length, c = Array.from({length: m + 1}, () => Array(n + 1).fill("")), b = Array.from({length: m + 1}, () => Array(n + 1).fill("")), S = [];
+  const snap = (l, note, cls = {}, vars = {}) => S.push({l, note, tabs:[{n:"c med b-pilene", hj:"", rh:["", ...X], ch:["", ...Y], v:c.map((r, i) => r.map((v, j) => v === "" ? "" : (b[i][j] || "") + v)), c:cls}], vars:{m, n, ...vars}});
+  snap(1, "Lag tabellene b og c. Hver celle under viser b-pila og c-verdien.");
+  for (let i = 1; i <= m; i++){ c[i][0] = 0; if (i === 1) snap(2, "i går fra 1 til m.", {}, {i}); }
+  snap(3, "c[i, 0] = 0 for alle i: LCS med en tom Y er tom.", Object.fromEntries(Array.from({length: m}, (_, i) => [(i + 1) + ",0", "hl"])));
+  for (let j = 0; j <= n; j++) c[0][j] = 0;
+  snap(4, "j går fra 0 til n.");
+  snap(5, "c[0, j] = 0 for alle j.", Object.fromEntries(Array.from({length: n + 1}, (_, j) => ["0," + j, "hl"])));
   for (let i = 1; i <= m; i++){
-    snap(2, `i = ${i}: X[${i}] = ${X[i - 1]}.`, {}, {i});
+    snap(6, `i = ${i}: X[${i}] = ${X[i - 1]}.`, {}, {i});
     for (let j = 1; j <= n; j++){
-      if (j === 1) snap(3, `j går fra 1 til ${n}, én celle om gangen.`, {}, {i, j});
-      if (X[i - 1] === Y[j - 1]){ c[i][j] = c[i - 1][j - 1] + 1; snap(4, `X[${i}] = Y[${j}] = ${X[i - 1]}: c[${i},${j}] = c[${i - 1},${j - 1}] + 1 = ${c[i][j]}.`, {[i + "," + j]: "hl", [(i - 1) + "," + (j - 1)]: "src"}, {i, j}); }
-      else { c[i][j] = Math.max(c[i - 1][j], c[i][j - 1]); snap(5, `${X[i - 1]} ≠ ${Y[j - 1]}: c[${i},${j}] = max(c[${i - 1},${j}], c[${i},${j - 1}]) = max(${c[i - 1][j]}, ${c[i][j - 1]}) = ${c[i][j]}.`, {[i + "," + j]: "hl", [(i - 1) + "," + j]: "src", [i + "," + (j - 1)]: "src"}, {i, j}); }
+      snap(7, `j = ${j}: Y[${j}] = ${Y[j - 1]}.`, {[i + "," + j]: "hl"}, {i, j});
+      const k = i + "," + j;
+      if (X[i - 1] === Y[j - 1]){ snap(8, `X[${i}] = Y[${j}] = ${X[i - 1]}.`, {[k]: "hl"}, {i, j}); c[i][j] = c[i - 1][j - 1] + 1; snap(9, `c[${i},${j}] = c[${i - 1},${j - 1}] + 1 = ${c[i][j]}.`, {[k]: "hl", [(i - 1) + "," + (j - 1)]: "src"}, {i, j}); b[i][j] = "↖"; snap(10, "b = ↖.", {[k]: "hl"}, {i, j}); }
+      else if (c[i - 1][j] >= c[i][j - 1]){ snap(11, `${X[i - 1]} ≠ ${Y[j - 1]} og c[${i - 1},${j}] = ${c[i - 1][j]} ≥ c[${i},${j - 1}] = ${c[i][j - 1]}.`, {[k]: "hl", [(i - 1) + "," + j]: "src", [i + "," + (j - 1)]: "src"}, {i, j}); c[i][j] = c[i - 1][j]; snap(12, `c[${i},${j}] = ${c[i][j]}.`, {[k]: "hl", [(i - 1) + "," + j]: "src"}, {i, j}); b[i][j] = "↑"; snap(13, "b = ↑.", {[k]: "hl"}, {i, j}); }
+      else { snap(11, `${X[i - 1]} ≠ ${Y[j - 1]} og c[${i - 1},${j}] = ${c[i - 1][j]} < c[${i},${j - 1}] = ${c[i][j - 1]}.`, {[k]: "hl", [(i - 1) + "," + j]: "src", [i + "," + (j - 1)]: "src"}, {i, j}); c[i][j] = c[i][j - 1]; snap(14, `c[${i},${j}] = ${c[i][j]}.`, {[k]: "hl", [i + "," + (j - 1)]: "src"}, {i, j}); b[i][j] = "←"; snap(15, "b = ←.", {[k]: "hl"}, {i, j}); }
     }
   }
-  // finn en LCS ved å gå baklengs
   let i = m, j = n, lcs = ""; const sti = {};
-  while (i > 0 && j > 0){ sti[i + "," + j] = "ok"; if (X[i - 1] === Y[j - 1]){ lcs = X[i - 1] + lcs; i--; j--; } else if (c[i - 1][j] >= c[i][j - 1]) i--; else j--; }
-  snap(6, `return c[${m},${n}] = ${c[m][n]}. Grønt viser stien baklengs som gir LCS «${lcs}» (diagonalt der tegnene er like).`, sti);
+  while (i > 0 && j > 0){ sti[i + "," + j] = "ok"; if (b[i][j] === "↖"){ lcs = X[i - 1] + lcs; i--; j--; } else if (b[i][j] === "↑") i--; else j--; }
+  snap(16, `return c og b. c[${m},${n}] = ${c[m][n]}. Følger vi pilene fra hjørnet (grønt), får vi LCS «${lcs}». Se også PRINT-LCS.`, sti);
   return S;
  }});
 
@@ -514,13 +559,14 @@ V.push({id:"activity", navn:"Greedy-Activity-Selector", t:"T07", blokker:["GREED
   const n = Sv.length, A = [1], S = []; let k = 1;
   const snap = (l, note, m = null, avvist = []) => S.push({l, note, tid:{iv: Sv.map((x, i) => [x, Fv[i], A.includes(i + 1) ? "ok" : i + 1 === m ? "hl" : avvist.includes(i + 1) || (m && i + 1 < m) ? "dim" : "", "a" + (i + 1)])}, arrs:[{n:"s", v:Sv, p:{m, k}, c: m ? {[m]: "hl"} : {}}, {n:"f", v:Fv, p:{k}, c:{[k]: "ok"}}], lister:[{n:"A", mengde:true, v:A.map(x => "a" + x)}], vars:{k, m: m ?? "–", "f[k]": Fv[k - 1]}});
   snap(0, ord.some((x, i) => x !== i) ? "Aktivitetene er sortert etter sluttid først." : "Aktivitetene er sortert etter sluttid.");
-  snap(1, `A = {a₁}, k = 1: a₁ slutter først (f = ${Fv[0]}).`);
+  snap(1, `A = {a₁}: a₁ slutter først (f = ${Fv[0]}).`);
+  snap(2, "k = 1: a₁ er den sist valgte.");
   for (let m = 2; m <= n; m++){
-    snap(2, `m = ${m}.`, m);
-    if (Sv[m - 1] >= Fv[k - 1]){ snap(3, `s[${m}] = ${Sv[m - 1]} ≥ f[${k}] = ${Fv[k - 1]}: a${m} er kompatibel.`, m); A.push(m); k = m; snap(4, `Legg til a${m}. k = ${m}.`, m); }
-    else snap(3, `s[${m}] = ${Sv[m - 1]} < f[${k}] = ${Fv[k - 1]}: a${m} overlapper med a${k}. Hopp over.`, m);
+    snap(3, `m = ${m}.`, m);
+    if (Sv[m - 1] >= Fv[k - 1]){ snap(4, `s[${m}] = ${Sv[m - 1]} ≥ f[${k}] = ${Fv[k - 1]}: a${m} er kompatibel.`, m); A.push(m); snap(5, `Legg til a${m}.`, m); k = m; snap(6, `k = ${m}.`, m); }
+    else snap(4, `s[${m}] = ${Sv[m - 1]} < f[${k}] = ${Fv[k - 1]}: a${m} overlapper med a${k}. Hopp over.`, m);
   }
-  snap(5, `return A med ${A.length} aktiviteter. Θ(n) når input er sortert.`);
+  snap(7, `return A med ${A.length} aktiviteter. Θ(n) når input er sortert.`);
   return S;
  }});
 
@@ -534,22 +580,24 @@ V.push({id:"huffman", navn:"Huffman", t:"T07", blokker:["HUFFMAN"],
   const sortQ = () => Q.sort((a, b) => nodes[a].f - nodes[b].f || nodes[a].o - nodes[b].o);
   const navn = id => nodes[id].l === null ? nodes[id].t : "node";
   const snap = (l, note, c = {}, vars = {}) => S.push({l, note, tre:{roots: [...ute, ...sortQ()], nodes: kopi(nodes), c, bit: true}, lister:[{n:"Q", v:Q.map(id => (nodes[id].l === null ? nodes[id].t : "z") + ":" + nodes[id].f)}], vars});
-  const n = Q.length; snap(1, `n = ${n}. Q er en min-prioritetskø ordnet på frekvens.`, {}, {n});
+  const n = Q.length; snap(1, `n = ${n}.`, {}, {n});
+  snap(2, "Q er en min-prioritetskø med alle tegnene, ordnet på frekvens.", {}, {n});
   for (let i = 1; i <= n - 1; i++){
-    snap(2, `i = ${i}.`, {}, {n, i});
-    snap(3, "La z være en ny node.", {}, {n, i});
+    snap(3, `i = ${i}.`, {}, {n, i});
+    snap(4, "La z være en ny node.", {}, {n, i});
     sortQ(); const x = Q.shift(); ute = [x];
-    snap(4, `z.left = x = EXTRACT-MIN(Q): ${navn(x)} med frekvens ${nodes[x].f}.`, {[x]: "hl"}, {n, i, "x.freq": nodes[x].f});
+    snap(5, `x = EXTRACT-MIN(Q): ${navn(x)} med frekvens ${nodes[x].f}.`, {[x]: "hl"}, {n, i, "x.freq": nodes[x].f});
     sortQ(); const y = Q.shift(); ute = [x, y];
-    snap(5, `z.right = y = EXTRACT-MIN(Q): ${navn(y)} med frekvens ${nodes[y].f}.`, {[x]: "hl", [y]: "hl"}, {n, i, "x.freq": nodes[x].f, "y.freq": nodes[y].f});
-    const z = "z" + i; nodes[z] = {t: String(nodes[x].f + nodes[y].f), l: x, r: y, f: nodes[x].f + nodes[y].f, o: teller++}; ute = [z];
-    snap(6, `z.freq = ${nodes[x].f} + ${nodes[y].f} = ${nodes[z].f}. x og y er nå barn av z.`, {[z]: "aktiv"}, {n, i, "z.freq": nodes[z].f});
-    ute = []; Q.push(z); snap(7, `INSERT(Q, z). Q har nå ${Q.length} element${Q.length === 1 ? "" : "er"}.`, {[z]: "aktiv"}, {n, i});
+    snap(6, `y = EXTRACT-MIN(Q): ${navn(y)} med frekvens ${nodes[y].f}.`, {[x]: "hl", [y]: "hl"}, {n, i, "x.freq": nodes[x].f, "y.freq": nodes[y].f});
+    const z = "z" + i; nodes[z] = {t: "z", l: x, r: y, f: nodes[x].f + nodes[y].f, o: teller++}; ute = [z];
+    snap(7, `x og y blir venstre og høyre barn av z.`, {[z]: "aktiv"}, {n, i});
+    nodes[z].t = String(nodes[z].f); snap(8, `z.freq = ${nodes[x].f} + ${nodes[y].f} = ${nodes[z].f}.`, {[z]: "aktiv"}, {n, i, "z.freq": nodes[z].f});
+    ute = []; Q.push(z); snap(9, `INSERT(Q, z). Q har nå ${Q.length} element${Q.length === 1 ? "" : "er"}.`, {[z]: "aktiv"}, {n, i});
   }
   // kodeord
   const kode = {}; const walk = (id, s) => { const nd = nodes[id]; if (nd.l === null){ kode[nd.t] = s || "0"; return; } walk(nd.l, s + "0"); walk(nd.r, s + "1"); }; walk(Q[0], "");
   const bits = par.reduce((s, [c, fr]) => s + fr * kode[c].length, 0);
-  snap(8, `return roten. Kodeord: ${par.map(([c]) => c + " = " + kode[c]).join(", ")}. Totalt ${bits} bit.`, {[Q[0]]: "ok"});
+  snap(10, `return EXTRACT-MIN(Q), som er roten. Kodeord: ${par.map(([c]) => c + " = " + kode[c]).join(", ")}. Totalt ${bits} bit.`, {[Q[0]]: "ok"});
   return S;
  }});
 
@@ -576,52 +624,70 @@ V.push({id:"bfs", navn:"BFS", t:"T08", blokker:["BFS"], G:G_BFS, fast:"Grafen er
  lag({s}){
   const G = G_BFS, N = noder(G); s = String(s).trim(); if (!N.includes(s)) throw new Error(`Startnoden må være en av ${N.join(", ")}.`);
   const farge = {}, d = {}, pi = {}, e = {}, Q = [], S = [];
-  const snap = (l, note, ek = {}) => S.push({l, note, graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRÅ" ? "gra" : farge[v] === "SVART" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] === undefined ? "" : "d=" + fmt(d[v])])), e:{...e, ...(ek.e || {})}}, lister:[{n:"Q", v:Q.slice()}], tabs:[{n:"Tilstand", hj:"", rh:["farge", "d", "π"], ch:N, v:[N.map(v => farge[v] || ""), N.map(v => d[v] === undefined ? "" : d[v]), N.map(v => d[v] === undefined ? "" : fmt(pi[v]))], c:ek.tc || {}}], vars:ek.vars || {}});
-  N.forEach(v => { if (v !== s){ farge[v] = "HVIT"; d[v] = Infinity; pi[v] = null; } });
-  snap(1, `Alle noder unntatt ${s}: HVIT, d = ∞, π = NIL.`);
-  farge[s] = "GRÅ"; d[s] = 0; pi[s] = null; snap(2, `${s} er oppdaget: GRÅ, d = 0.`);
-  Q.push(s); snap(3, `Q = ⟨${s}⟩.`);
+  const snap = (l, note, ek = {}) => S.push({l, note, graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRAY" ? "gra" : farge[v] === "BLACK" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] === undefined ? "" : "d=" + fmt(d[v])])), e:{...e, ...(ek.e || {})}}, lister:[{n:"Q", v:Q.slice()}], tabs:[{n:"Tilstand", hj:"", rh:["color", "d", "π"], ch:N, v:[N.map(v => farge[v] || ""), N.map(v => d[v] === undefined ? "" : d[v]), N.map(v => d[v] === undefined ? "" : fmt(pi[v]))], c:ek.tc || {}}], vars:ek.vars || {}});
+  const andre = N.filter(v => v !== s);
+  snap(1, `Alle noder unntatt ${s}: ${andre.join(", ")}.`);
+  andre.forEach(v => farge[v] = "WHITE"); snap(2, "color = WHITE (ikke oppdaget).");
+  andre.forEach(v => d[v] = Infinity); snap(3, "d = ∞.");
+  andre.forEach(v => pi[v] = null); snap(4, "π = NIL.");
+  farge[s] = "GRAY"; snap(5, `${s} er oppdaget: GRAY.`, {n:{[s]: "aktiv"}});
+  d[s] = 0; snap(6, `${s}.d = 0.`, {n:{[s]: "aktiv"}});
+  pi[s] = null; snap(7, `${s}.π = NIL.`, {n:{[s]: "aktiv"}});
+  snap(8, "Q = ∅.");
+  Q.push(s); snap(9, `ENQUEUE(Q, ${s}).`);
   for (;;){
-    snap(4, Q.length ? `Q er ikke tom.` : "Q er tom, så BFS er ferdig.");
+    snap(10, Q.length ? `Q er ikke tom.` : "Q er tom, så BFS er ferdig.");
     if (!Q.length) break;
-    const u = Q.shift(); snap(5, `u = DEQUEUE(Q) = ${u}.`, {n:{[u]: "aktiv"}, vars:{u}});
+    const u = Q.shift(); snap(11, `u = DEQUEUE(Q) = ${u}.`, {n:{[u]: "aktiv"}, vars:{u}});
     for (const v of adj(G, u)){
-      snap(6, `v = ${v} (nabo til ${u}).`, {n:{[u]: "aktiv"}, e:{[eid(G, u, v)]: "aktiv"}, vars:{u, v}});
-      if (farge[v] === "HVIT"){
-        snap(7, `${v} er HVIT: ikke oppdaget før.`, {n:{[u]: "aktiv"}, e:{[eid(G, u, v)]: "aktiv"}, vars:{u, v}});
-        farge[v] = "GRÅ"; d[v] = d[u] + 1; pi[v] = u; e[eid(G, u, v)] = "tre";
-        snap(8, `${v}: GRÅ, d = ${d[u]} + 1 = ${d[v]}, π = ${u}.`, {n:{[u]: "aktiv"}, vars:{u, v}});
-        Q.push(v); snap(9, `ENQUEUE(Q, ${v}).`, {n:{[u]: "aktiv"}, vars:{u, v}});
-      } else snap(7, `${v} er ${farge[v]}: allerede oppdaget, hopp over.`, {n:{[u]: "aktiv"}, e:{[eid(G, u, v)]: e[eid(G, u, v)] || "aktiv"}, vars:{u, v}});
+      const k = eid(G, u, v);
+      snap(12, `v = ${v} (nabo til ${u}).`, {n:{[u]: "aktiv"}, e:{[k]: e[k] || "aktiv"}, vars:{u, v}});
+      if (farge[v] === "WHITE"){
+        snap(13, `${v} er WHITE: ikke oppdaget før.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}});
+        farge[v] = "GRAY"; snap(14, `${v}.color = GRAY.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}});
+        d[v] = d[u] + 1; snap(15, `${v}.d = ${d[u]} + 1 = ${d[v]}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}});
+        pi[v] = u; e[k] = "tre"; snap(16, `${v}.π = ${u}.`, {n:{[u]: "aktiv"}, vars:{u, v}});
+        Q.push(v); snap(17, `ENQUEUE(Q, ${v}).`, {n:{[u]: "aktiv"}, vars:{u, v}});
+      } else snap(13, `${v} er ${farge[v]}: allerede oppdaget, hopp over.`, {n:{[u]: "aktiv"}, e:{[k]: e[k] || "aktiv"}, vars:{u, v}});
     }
-    farge[u] = "SVART"; snap(10, `${u} er ferdig: SVART.`, {vars:{u}});
+    farge[u] = "BLACK"; snap(18, `${u} er ferdig: BLACK.`, {vars:{u}});
   }
   snap(0, "Ferdig. d gir korteste avstand i antall kanter fra " + s + ", og de blå kantene er bredde-først-treet.");
   return S;
  }});
 
-V.push({id:"dfs", navn:"DFS", t:"T08", blokker:["DFS-VISIT"], G:G_DFS, fast:"Grafen er fast (CLRS fig. 20.4 uten selvløkke). DFS(G) går gjennom nodene alfabetisk og kaller DFS-VISIT for hver hvite node.",
+V.push({id:"dfs", navn:"DFS", t:"T08", blokker:["DFS", "DFS-VISIT"], G:G_DFS, fast:"Grafen er fast (CLRS fig. 20.4 uten selvløkke). Nodene og naboene tas alfabetisk.",
  inn:[], lag(){
   const G = G_DFS, N = noder(G), farge = {}, d = {}, f = {}, pi = {}, e = {}, S = [], stack = []; let tid = 0;
-  N.forEach(v => { farge[v] = "HVIT"; pi[v] = null; });
-  const snap = (l, note, ek = {}) => S.push({l, note, stack: stack.slice(), graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRÅ" ? "gra" : farge[v] === "SVART" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] ? d[v] + "/" + (f[v] || "") : ""])), e:{...e, ...(ek.e || {})}, el:Object.fromEntries(Object.entries(e).map(([k, c]) => [k, {tre:"T", bak:"B", fram:"F", kryss:"C"}[c]]))}, vars:{tid, ...(ek.vars || {})}});
+  const snap = (b, l, note, ek = {}) => S.push({b, l, note, stack: stack.slice(), graf:{n:{...Object.fromEntries(N.map(v => [v, farge[v] === "GRAY" ? "gra" : farge[v] === "BLACK" ? "svart" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, d[v] ? d[v] + "/" + (f[v] || "") : ""])), e:{...e, ...(ek.e || {})}, el:Object.fromEntries(Object.entries(e).map(([k, c]) => [k, {tre:"T", bak:"B", fram:"F", kryss:"C"}[c]]))}, vars:{time: tid, ...(ek.vars || {})}});
   const visit = u => {
-    stack.push(`DFS-VISIT(G, ${u})`);
-    tid++; d[u] = tid; farge[u] = "GRÅ"; snap(1, `tid = ${tid}, ${u}.d = ${tid}, ${u} blir GRÅ.`, {n:{[u]: "aktiv"}, vars:{u}});
+    stack.push(`DFS-VISIT(G, ${u})`); const V2 = "DFS-VISIT", nu = {[u]: "aktiv"};
+    tid++; snap(V2, 1, `time = ${tid}.`, {n: nu, vars:{u}});
+    d[u] = tid; snap(V2, 2, `${u}.d = ${tid}.`, {n: nu, vars:{u}});
+    farge[u] = "GRAY"; snap(V2, 3, `${u} blir GRAY.`, {n: nu, vars:{u}});
     for (const v of adj(G, u)){
       const k = u + ">" + v;
-      snap(2, `Se på kanten (${u}, ${v}). ${v} er ${farge[v]}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}});
-      if (farge[v] === "HVIT"){ e[k] = "tre"; pi[v] = u; snap(3, `${v} er HVIT: trekant. ${v}.π = ${u}, kall DFS-VISIT(G, ${v}).`, {n:{[u]: "aktiv"}, vars:{u, v}}); visit(v); }
-      else { e[k] = farge[v] === "GRÅ" ? "bak" : d[u] < d[v] ? "fram" : "kryss"; snap(3, `${v} er ${farge[v]}: ${e[k] === "bak" ? "bakoverkant (sykel!)" : e[k] === "fram" ? `foroverkant (${v} er etterkommer, ${u}.d < ${v}.d)` : `krysskant (${v}.d < ${u}.d)`}.`, {n:{[u]: "aktiv"}, vars:{u, v}}); }
+      snap(V2, 4, `Se på kanten (${u}, ${v}).`, {n: nu, e:{[k]: "aktiv"}, vars:{u, v}});
+      if (farge[v] === "WHITE"){ snap(V2, 5, `${v} er WHITE: trekant.`, {n: nu, e:{[k]: "aktiv"}, vars:{u, v}}); e[k] = "tre"; pi[v] = u; snap(V2, 6, `${v}.π = ${u}.`, {n: nu, vars:{u, v}}); snap(V2, 7, `Kall DFS-VISIT(G, ${v}).`, {n: nu, vars:{u, v}}); visit(v); }
+      else { e[k] = farge[v] === "GRAY" ? "bak" : d[u] < d[v] ? "fram" : "kryss"; snap(V2, 5, `${v} er ${farge[v]}: ${e[k] === "bak" ? "bakoverkant (sykel!)" : e[k] === "fram" ? `foroverkant (${v} er etterkommer, ${u}.d < ${v}.d)` : `krysskant (${v}.d < ${u}.d)`}.`, {n: nu, vars:{u, v}}); }
     }
-    tid++; f[u] = tid; farge[u] = "SVART"; snap(4, `Alle naboer ferdige: tid = ${tid}, ${u}.f = ${tid}, ${u} blir SVART.`, {vars:{u}});
+    tid++; snap(V2, 8, `Alle naboer er ferdige: time = ${tid}.`, {n: nu, vars:{u}});
+    f[u] = tid; snap(V2, 9, `${u}.f = ${tid}.`, {n: nu, vars:{u}});
+    farge[u] = "BLACK"; snap(V2, 10, `${u} blir BLACK.`, {vars:{u}});
     stack.pop();
   };
   stack.push("DFS(G)");
-  snap(0, "DFS(G): alle noder er HVITE, tid = 0. Etiketten under hver node viser d/f.");
-  for (const u of N){ if (farge[u] === "HVIT"){ snap(0, `DFS(G): ${u} er HVIT, kall DFS-VISIT(G, ${u}).`, {n:{[u]: "aktiv"}}); visit(u); } }
+  snap("DFS", 1, `For hver node ${N.join(", ")}:`);
+  N.forEach(v => farge[v] = "WHITE"); snap("DFS", 2, "color = WHITE.");
+  N.forEach(v => pi[v] = null); snap("DFS", 3, "π = NIL. Etiketten under hver node viser d/f.");
+  snap("DFS", 4, "time = 0.");
+  for (const u of N){
+    snap("DFS", 5, `u = ${u}.`, {n:{[u]: "aktiv"}});
+    if (farge[u] === "WHITE"){ snap("DFS", 6, `${u} er WHITE.`, {n:{[u]: "aktiv"}}); snap("DFS", 7, `Kall DFS-VISIT(G, ${u}).`, {n:{[u]: "aktiv"}}); visit(u); }
+    else snap("DFS", 6, `${u} er ${farge[u]}: allerede besøkt.`);
+  }
   stack.pop();
-  snap(0, "Ferdig. T = trekant, B = bakoverkant, F = foroverkant, C = krysskant. Bakoverkanten viser at grafen har en sykel, så den kan ikke sorteres topologisk.");
+  snap("DFS", 0, "Ferdig. T = trekant, B = bakoverkant, F = foroverkant, C = krysskant. Bakoverkanten viser at grafen har en sykel, så den kan ikke sorteres topologisk.");
   return S;
  }});
 
@@ -634,18 +700,20 @@ V.push({id:"kruskal", navn:"MST-Kruskal", t:"T09", blokker:["MST-KRUSKAL"], G:G_
   const sett = () => { const m = {}; N.forEach(v => (m[find(v)] = m[find(v)] || []).push(v)); return Object.values(m).map(x => "{" + x.join(",") + "}"); };
   const snap = (l, note, ek = {}) => S.push({l, note, graf:{n:{}, e:{...e, ...(ek.e || {})}}, lister:[...(sortert ? [{n:"E sortert", v:sortert.map((k, i) => ({t: k[0] + k[1] + ":" + k[2], c: i === idx ? "hl" : i < (idx ?? -1) ? (e[k[0] + ">" + k[1]] === "tre" ? "ok" : "dim") : ""}))}] : []), {n:"Mengder", v:N.length && par.s ? sett() : []}, {n:"A", mengde:true, v:A.map(k => "(" + k[0] + "," + k[1] + ")")}], vars:{"vekt(A)": A.reduce((s, k) => s + k[2], 0)}});
   snap(1, "A = ∅.");
-  N.forEach(v => par[v] = v); snap(2, "MAKE-SET for hver node: hver node er sin egen mengde.");
-  sortert = G.kanter.slice().sort((a, b) => a[2] - b[2] || G.kanter.indexOf(a) - G.kanter.indexOf(b)); snap(3, "Kantene sortert stigende etter vekt.");
+  snap(2, `For hver node ${N.join(", ")}:`);
+  N.forEach(v => par[v] = v); snap(3, "MAKE-SET: hver node er sin egen mengde.");
+  sortert = G.kanter.slice(); snap(4, "E′ = kantene i G.E.");
+  sortert.sort((a, b) => a[2] - b[2] || G.kanter.indexOf(a) - G.kanter.indexOf(b)); snap(5, "E′ sortert stigende etter vekt.");
   for (idx = 0; idx < sortert.length; idx++){
     const [u, v, wt] = sortert[idx], k = u + ">" + v;
-    snap(4, `Neste kant: (${u}, ${v}) med vekt ${wt}.`, {e:{[k]: "aktiv"}});
+    snap(6, `Neste kant: (${u}, ${v}) med vekt ${wt}.`, {e:{[k]: "aktiv"}});
     if (find(u) !== find(v)){
-      snap(5, `FIND-SET(${u}) ≠ FIND-SET(${v}): ulike komponenter, så kanten lager ingen sykel.`, {e:{[k]: "aktiv"}});
-      A.push(sortert[idx]); e[k] = "tre"; snap(6, `A = A ∪ {(${u}, ${v})}.`);
-      par[find(u)] = find(v); snap(7, `UNION(${u}, ${v}): komponentene slås sammen.`);
-    } else { e[k] = "forkastet"; snap(5, `${u} og ${v} er allerede i samme komponent. Kanten ville laget en sykel, så den forkastes.`); }
+      snap(7, `FIND-SET(${u}) ≠ FIND-SET(${v}): ulike komponenter, så kanten lager ingen sykel.`, {e:{[k]: "aktiv"}});
+      A.push(sortert[idx]); e[k] = "tre"; snap(8, `A = A ∪ {(${u}, ${v})}.`);
+      par[find(u)] = find(v); snap(9, `UNION(${u}, ${v}): komponentene slås sammen.`);
+    } else { e[k] = "forkastet"; snap(7, `${u} og ${v} er allerede i samme komponent. Kanten ville laget en sykel, så den forkastes.`); }
   }
-  idx = null; snap(8, `return A. MST-vekt = ${A.reduce((s, k) => s + k[2], 0)}, ${A.length} = |V| − 1 kanter.`);
+  idx = null; snap(10, `return A. MST-vekt = ${A.reduce((s, k) => s + k[2], 0)}, ${A.length} = |V| − 1 kanter.`);
   return S;
  }});
 
@@ -656,19 +724,23 @@ V.push({id:"prim", navn:"MST-Prim", t:"T09", blokker:["MST-PRIM"], G:G_MST, fast
   const N = noder(G); r = String(r).trim(); if (!N.includes(r)) throw new Error(`Roten må være en av ${N.join(", ")}.`);
   const key = {}, pi = {}, Q = new Set(N), e = {}, S = [];
   const snap = (l, note, ek = {}) => S.push({l, note, graf:{n:{...Object.fromEntries(N.map(v => [v, !Q.has(v) ? "svart" : key[v] < Infinity ? "gra" : ""])), ...(ek.n || {})}, nl:Object.fromEntries(N.map(v => [v, key[v] === undefined ? "" : "key=" + fmt(key[v])])), e:{...e, ...(ek.e || {})}}, lister:[{n:"Q", mengde:true, v:N.filter(v => Q.has(v)).map(v => v + ":" + fmt(key[v] ?? "–"))}], tabs:[{n:"Tilstand", hj:"", rh:["key", "π"], ch:N, v:[N.map(v => key[v] ?? ""), N.map(v => key[v] === undefined ? "" : fmt(pi[v]))]}], vars:ek.vars || {}});
-  N.forEach(v => { key[v] = Infinity; pi[v] = null; }); snap(1, "Alle noder: key = ∞, π = NIL.");
-  key[r] = 0; snap(2, `${r}.key = 0. Q inneholder alle noder.`);
+  Q.clear(); snap(1, `For hver node ${N.join(", ")}:`);
+  N.forEach(v => key[v] = Infinity); snap(2, "key = ∞.");
+  N.forEach(v => pi[v] = null); snap(3, "π = NIL.");
+  key[r] = 0; snap(4, `${r}.key = 0.`, {n:{[r]: "aktiv"}});
+  snap(5, "Q = ∅.");
+  for (const u of N){ snap(6, `u = ${u}.`, {n:{[u]: "aktiv"}}); Q.add(u); snap(7, `INSERT(Q, ${u}).`, {n:{[u]: "aktiv"}}); }
   for (;;){
-    snap(3, Q.size ? `Q har ${Q.size} noder.` : "Q er tom.");
+    snap(8, Q.size ? `Q har ${Q.size} noder.` : "Q er tom.");
     if (!Q.size) break;
     const u = [...Q].sort((a, b) => key[a] - key[b] || (a < b ? -1 : 1))[0]; Q.delete(u);
     if (pi[u]) e[eid(G, pi[u], u)] = "tre";
-    snap(4, `u = EXTRACT-MIN(Q) = ${u} (key = ${key[u]})${pi[u] ? `. Kanten (${pi[u]}, ${u}) blir en del av treet` : ""}.`, {n:{[u]: "aktiv"}, vars:{u}});
+    snap(9, `u = EXTRACT-MIN(Q) = ${u} (key = ${key[u]})${pi[u] ? `. Kanten (${pi[u]}, ${u}) blir en del av treet` : ""}.`, {n:{[u]: "aktiv"}, vars:{u}});
     for (const v of adj(G, u)){
       const wt = vektt(G, u, v), k = eid(G, u, v);
-      snap(5, `v = ${v}, w(${u}, ${v}) = ${wt}.`, {n:{[u]: "aktiv"}, e:{[k]: e[k] || "aktiv"}, vars:{u, v}});
-      if (Q.has(v) && wt < key[v]){ const g = key[v]; snap(6, `${v} er i Q og ${wt} < ${v}.key = ${fmt(g)}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); key[v] = wt; pi[v] = u; snap(7, `${v}.π = ${u}, ${v}.key = ${wt} (DECREASE-KEY).`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); }
-      else snap(6, Q.has(v) ? `${wt} ≥ ${v}.key = ${fmt(key[v])}: ingen endring.` : `${v} er ikke i Q (allerede i treet).`, {n:{[u]: "aktiv"}, vars:{u, v}});
+      snap(10, `v = ${v}, w(${u}, ${v}) = ${wt}.`, {n:{[u]: "aktiv"}, e:{[k]: e[k] || "aktiv"}, vars:{u, v}});
+      if (Q.has(v) && wt < key[v]){ const g = key[v]; snap(11, `${v} er i Q og ${wt} < ${v}.key = ${fmt(g)}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); pi[v] = u; snap(12, `${v}.π = ${u}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); key[v] = wt; snap(13, `${v}.key = ${wt}.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); snap(14, `DECREASE-KEY: ${v} flyttes fram i Q.`, {n:{[u]: "aktiv"}, e:{[k]: "aktiv"}, vars:{u, v}}); }
+      else snap(11, Q.has(v) ? `${wt} ≥ ${v}.key = ${fmt(key[v])}: ingen endring.` : `${v} er ikke i Q (allerede i treet).`, {n:{[u]: "aktiv"}, vars:{u, v}});
     }
   }
   snap(0, `Ferdig. MST-vekt = ${N.reduce((s, v) => s + (pi[v] ? vektt(G, pi[v], v) : 0), 0)}. Treet er gitt av π.`);
@@ -682,79 +754,127 @@ function relax(G, N, d, pi, e, u, v, S, mk, ek){
   const w = vektt(G, u, v), k = u + ">" + v, ci = N.indexOf(v);
   S.push(mk("RELAX", 1, `RELAX(${u}, ${v}): er ${v}.d = ${fmt(d[v])} > ${u}.d + w = ${fmt(d[u])} + ${w} = ${fmt(d[u] + w)}? ${d[v] > d[u] + w ? "Ja." : "Nei, ingen endring."}`, {...ek, e:{[k]: "aktiv"}, tc:{["0," + ci]: "src"}}));
   if (d[v] > d[u] + w){
-    d[v] = d[u] + w; Object.keys(e).forEach(x => { if (x.endsWith(">" + v) && e[x] === "tre") delete e[x]; }); pi[v] = u; e[k] = "tre";
-    S.push(mk("RELAX", 2, `${v}.d = ${d[v]}, ${v}.π = ${u}.`, {...ek, e:{[k]: "aktiv"}, tc:{["0," + ci]: "hl", ["1," + ci]: "hl"}}));
+    d[v] = d[u] + w;
+    S.push(mk("RELAX", 2, `${v}.d = ${d[v]}.`, {...ek, e:{[k]: "aktiv"}, tc:{["0," + ci]: "hl"}}));
+    Object.keys(e).forEach(x => { if (x.endsWith(">" + v) && e[x] === "tre") delete e[x]; }); pi[v] = u; e[k] = "tre";
+    S.push(mk("RELAX", 3, `${v}.π = ${u}.`, {...ek, e:{[k]: "aktiv"}, tc:{["1," + ci]: "hl"}}));
     return true;
   }
   return false;
 }
-V.push({id:"bellman-ford", navn:"Bellman-Ford", t:"T10", blokker:["BELLMAN-FORD", "RELAX"], G:G_BF, fast:"Grafen er fast (CLRS fig. 22.4). Kantene relakseres i rekkefølgen (t,x), (t,y), (t,z), (x,t), (y,x), (y,z), (z,x), (z,s), (s,t), (s,y).",
+// INITIALIZE-SINGLE-SOURCE som egne steg (4 linjer)
+function initSS(N, s, d, pi, S, mk, ek = {}){
+  S.push(mk("INITIALIZE-SINGLE-SOURCE", 1, `For hver node ${N.join(", ")}:`, ek));
+  N.forEach(v => d[v] = Infinity); S.push(mk("INITIALIZE-SINGLE-SOURCE", 2, "d = ∞.", ek));
+  N.forEach(v => pi[v] = null); S.push(mk("INITIALIZE-SINGLE-SOURCE", 3, "π = NIL.", ek));
+  d[s] = 0; S.push(mk("INITIALIZE-SINGLE-SOURCE", 4, `${s}.d = 0.`, {...ek, n:{[s]: "aktiv"}}));
+}
+V.push({id:"bellman-ford", navn:"Bellman-Ford", t:"T10", blokker:["BELLMAN-FORD", "INITIALIZE-SINGLE-SOURCE", "RELAX"], G:G_BF, fast:"Grafen er fast (CLRS fig. 22.4). Kantene relakseres i rekkefølgen (t,x), (t,y), (t,z), (x,t), (y,x), (y,z), (z,x), (z,s), (s,t), (s,y).",
  inn:[], lag(){
   const G = G_BF, N = noder(G), s = "s", d = {}, pi = {}, e = {}, S = [];
   const mk = sssp(G, s, N, d, pi, e);
-  N.forEach(v => { d[v] = Infinity; pi[v] = null; }); d[s] = 0;
-  S.push(mk("BELLMAN-FORD", 1, "INITIALIZE-SINGLE-SOURCE: s.d = 0, alle andre d = ∞."));
+  S.push(mk("BELLMAN-FORD", 1, "INITIALIZE-SINGLE-SOURCE(G, s)."));
+  initSS(N, s, d, pi, S, mk);
   for (let i = 1; i <= N.length - 1; i++){
     S.push(mk("BELLMAN-FORD", 2, `Runde i = ${i} av |V| − 1 = ${N.length - 1}.`, {vars:{i}}));
     let endret = false;
-    for (const [u, v] of G.kanter){ S.push(mk("BELLMAN-FORD", 3, `Kant (${u}, ${v}).`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); if (relax(G, N, d, pi, e, u, v, S, mk, {vars:{i}})) endret = true; }
+    for (const [u, v] of G.kanter){ S.push(mk("BELLMAN-FORD", 3, `Kant (${u}, ${v}).`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); S.push(mk("BELLMAN-FORD", 4, `RELAX(${u}, ${v}, w).`, {vars:{i}, e:{[u + ">" + v]: "aktiv"}})); if (relax(G, N, d, pi, e, u, v, S, mk, {vars:{i}})) endret = true; }
     S.push(mk("BELLMAN-FORD", 2, `Runde ${i} ferdig${endret ? "" : " uten endringer (vi kunne stoppet tidlig)"}.`, {vars:{i}}));
   }
-  for (const [u, v] of G.kanter){ const w = vektt(G, u, v); S.push(mk("BELLMAN-FORD", 4, `Sjekk kanten (${u}, ${v}).`, {e:{[u + ">" + v]: "aktiv"}})); S.push(mk("BELLMAN-FORD", 5, `${v}.d = ${d[v]} > ${d[u]} + ${w}? ${d[v] > d[u] + w ? "Ja: negativ sykel!" : "Nei."}`, {e:{[u + ">" + v]: "aktiv"}})); }
-  S.push(mk("BELLMAN-FORD", 6, "return TRUE: ingen negativ sykel kan nås fra s. d er korteste avstander, og blå kanter er korteste-vei-treet. Kjøretid Θ(VE)."));
+  for (const [u, v] of G.kanter){ const w = vektt(G, u, v); S.push(mk("BELLMAN-FORD", 5, `Sjekk kanten (${u}, ${v}).`, {e:{[u + ">" + v]: "aktiv"}})); S.push(mk("BELLMAN-FORD", 6, `${v}.d = ${d[v]} > ${d[u]} + ${w}? ${d[v] > d[u] + w ? "Ja: negativ sykel!" : "Nei."}`, {e:{[u + ">" + v]: "aktiv"}})); }
+  S.push(mk("BELLMAN-FORD", 8, "return TRUE: ingen negativ sykel kan nås fra s. d er korteste avstander, og blå kanter er korteste-vei-treet. Linje 7 (return FALSE) brukes bare når en negativ sykel kan nås. Kjøretid Θ(VE)."));
   return S;
  }});
-V.push({id:"dijkstra", navn:"Dijkstra", t:"T10", blokker:["DIJKSTRA", "RELAX"], G:G_DIJ, fast:"Grafen er fast (CLRS fig. 22.6). Naboer behandles alfabetisk, og like d-verdier brytes alfabetisk.",
+V.push({id:"dijkstra", navn:"Dijkstra", t:"T10", blokker:["DIJKSTRA", "INITIALIZE-SINGLE-SOURCE", "RELAX"], G:G_DIJ, fast:"Grafen er fast (CLRS fig. 22.6). Naboer behandles alfabetisk, og like d-verdier brytes alfabetisk.",
  inn:[], lag(){
-  const G = G_DIJ, N = noder(G), s = "s", d = {}, pi = {}, e = {}, S = [], F = new Set(), Q = new Set(N);
+  const G = G_DIJ, N = noder(G), s = "s", d = {}, pi = {}, e = {}, S = [], F = new Set(), Q = new Set();
   const mk0 = sssp(G, s, N, d, pi, e);
   const mk = (b, l, note, ek = {}) => mk0(b, l, note, {...ek, ferdig: F, lister:[{n:"S", mengde:true, v:[...F]}, {n:"Q", mengde:true, v:N.filter(v => Q.has(v)).map(v => v + ":" + fmt(d[v]))}]});
-  N.forEach(v => { d[v] = Infinity; pi[v] = null; }); d[s] = 0;
-  S.push(mk("DIJKSTRA", 1, "INITIALIZE-SINGLE-SOURCE: s.d = 0, alle andre d = ∞."));
-  S.push(mk("DIJKSTRA", 2, "S = ∅, Q = alle noder."));
+  S.push(mk("DIJKSTRA", 1, "INITIALIZE-SINGLE-SOURCE(G, s)."));
+  initSS(N, s, d, pi, S, mk);
+  S.push(mk("DIJKSTRA", 2, "S = ∅."));
+  S.push(mk("DIJKSTRA", 3, "Q = ∅."));
+  for (const u of N){ S.push(mk("DIJKSTRA", 4, `u = ${u}.`, {n:{[u]: "aktiv"}})); Q.add(u); S.push(mk("DIJKSTRA", 5, `INSERT(Q, ${u}) med nøkkel d = ${fmt(d[u])}.`, {n:{[u]: "aktiv"}})); }
   for (;;){
-    S.push(mk("DIJKSTRA", 3, Q.size ? `Q har ${Q.size} noder.` : "Q er tom. Ferdig."));
+    S.push(mk("DIJKSTRA", 6, Q.size ? `Q har ${Q.size} noder.` : "Q er tom. Ferdig."));
     if (!Q.size) break;
-    const u = [...Q].sort((a, b) => d[a] - d[b] || (a < b ? -1 : 1))[0]; Q.delete(u); F.add(u);
-    S.push(mk("DIJKSTRA", 4, `u = EXTRACT-MIN(Q) = ${u} med d = ${fmt(d[u])}. ${u}.d er nå endelig (ingen negative kanter).`, {n:{[u]: "aktiv"}, vars:{u}}));
-    for (const v of adj(G, u)){ S.push(mk("DIJKSTRA", 5, `v = ${v}.`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}})); relax(G, N, d, pi, e, u, v, S, mk, {n:{[u]: "aktiv"}, vars:{u, v}}); }
+    const u = [...Q].sort((a, b) => d[a] - d[b] || (a < b ? -1 : 1))[0]; Q.delete(u);
+    S.push(mk("DIJKSTRA", 7, `u = EXTRACT-MIN(Q) = ${u} med d = ${fmt(d[u])}.`, {n:{[u]: "aktiv"}, vars:{u}}));
+    F.add(u); S.push(mk("DIJKSTRA", 8, `S = S ∪ {${u}}. ${u}.d er nå endelig (ingen negative kanter).`, {n:{[u]: "aktiv"}, vars:{u}}));
+    for (const v of adj(G, u)){
+      S.push(mk("DIJKSTRA", 9, `v = ${v}.`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}}));
+      S.push(mk("DIJKSTRA", 10, `RELAX(${u}, ${v}, w).`, {n:{[u]: "aktiv"}, e:{[u + ">" + v]: "aktiv"}, vars:{u, v}}));
+      const endret = relax(G, N, d, pi, e, u, v, S, mk, {n:{[u]: "aktiv"}, vars:{u, v}});
+      S.push(mk("DIJKSTRA", 11, endret ? `${v}.d ble mindre.` : `${v}.d ble ikke endret.`, {n:{[u]: "aktiv"}, vars:{u, v}}));
+      if (endret) S.push(mk("DIJKSTRA", 12, `DECREASE-KEY(Q, ${v}, ${d[v]}).`, {n:{[u]: "aktiv", [v]: "hl"}, vars:{u, v}}));
+    }
   }
   S.push(mk("DIJKSTRA", 0, "Ferdig: d er korteste avstander fra s. Med binærhaug O((V + E) lg V)."));
   return S;
  }});
-
 // T11 Floyd-Warshall og transitiv lukning
-V.push({id:"floyd-warshall", navn:"Floyd-Warshall", t:"T11", blokker:["FLOYD-WARSHALL"], fast:"Grafen er fast (CLRS fig. 23.1). For hver k vises bare cellene som endres.",
- inn:[], lag(){
+V.push({id:"floyd-warshall", navn:"Floyd-Warshall", t:"T11", blokker:["FLOYD-WARSHALL", "FLOYD-WARSHALL′"], fast:"Grafen er fast (CLRS fig. 23.1). For hver k vises bare cellene som endres.",
+ inn:[{k:"mod", lab:"Variant: D(k) eller pi (FLOYD-WARSHALL′ med Π)", def:"D(k)", tilf:() => ["D(k)", "pi"][R(0, 1)]}],
+ lag({mod}){
+  const m = String(mod ?? "D(k)").trim(); if (!["D(k)", "pi"].includes(m)) throw new Error("Variant må være D(k) eller pi.");
   const n = 5, INF = Infinity, Wm = [[0,3,8,INF,-4],[INF,0,INF,1,7],[INF,4,0,INF,INF],[2,INF,-5,0,INF],[INF,INF,INF,6,0]];
-  const D = Wm.map(r => r.slice()), S = [], H = [1,2,3,4,5];
-  const snap = (l, note, k, c = {}, vars = {}) => S.push({l, note, tabs:[{n: k === null ? "D" : `D⁽${k}⁾`, hj:"", rh:H, ch:H, v:D.map(r => r.slice()), c}], vars});
-  snap(1, "D⁽⁰⁾ = W: direkte kantvekter, ∞ der det ikke er kant.", 0);
-  for (let k = 0; k < n; k++){
-    const kc = {}; for (let t = 0; t < n; t++){ kc[k + "," + t] = "src"; kc[t + "," + k] = "src"; }
-    snap(2, `k = ${k + 1}: tillat node ${k + 1} som mellomnode. Rad og kolonne ${k + 1} (blå) endres ikke i denne runden.`, k + 1, kc, {k: k + 1});
-    snap(3, `i går fra 1 til ${n} ...`, k + 1, kc, {k: k + 1}); snap(4, `... og j fra 1 til ${n}: for hvert par sjekkes om veien via ${k + 1} er kortere. Bare cellene som endres, vises under.`, k + 1, kc, {k: k + 1});
-    let ant = 0;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
-      if (D[i][k] + D[k][j] < D[i][j]){ const g = D[i][j]; D[i][j] = D[i][k] + D[k][j]; ant++;
-        snap(5, `d[${i + 1},${j + 1}] = min(${fmt(g)}, d[${i + 1},${k + 1}] + d[${k + 1},${j + 1}] = ${D[i][k]} + ${D[k][j]}) = ${D[i][j]}.`, k + 1, {[i + "," + k]: "src", [k + "," + j]: "src", [i + "," + j]: "hl"}, {k: k + 1, i: i + 1, j: j + 1}); }
+  const D = Wm.map(r => r.slice()), P = Wm.map((r, i) => r.map((x, j) => i !== j && x < INF ? i + 1 : "NIL")), S = [], H = [1,2,3,4,5];
+  if (m === "D(k)"){
+    const B = "FLOYD-WARSHALL";
+    const snap = (l, note, k, c = {}, vars = {}) => S.push({b: B, l, note, tabs:[{n:`D⁽${k}⁾`, hj:"", rh:H, ch:H, v:D.map(r => r.slice()), c}], vars});
+    snap(1, "D⁽⁰⁾ = W: direkte kantvekter, ∞ der det ikke er kant.", 0);
+    for (let k = 0; k < n; k++){
+      const kc = {}; for (let t = 0; t < n; t++){ kc[k + "," + t] = "src"; kc[t + "," + k] = "src"; }
+      snap(2, `k = ${k + 1}: tillat node ${k + 1} som mellomnode.`, k, kc, {k: k + 1});
+      snap(3, `Lag D⁽${k + 1}⁾ som en kopi av D⁽${k}⁾. Rad og kolonne ${k + 1} (blå) endres ikke i denne runden.`, k + 1, kc, {k: k + 1});
+      snap(4, `i går fra 1 til ${n} ...`, k + 1, kc, {k: k + 1}); snap(5, `... og j fra 1 til ${n}: for hvert par sjekkes om veien via ${k + 1} er kortere. Bare cellene som endres, vises under.`, k + 1, kc, {k: k + 1});
+      let ant = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+        if (D[i][k] + D[k][j] < D[i][j]){ const g = D[i][j]; D[i][j] = D[i][k] + D[k][j]; ant++;
+          snap(6, `d[${i + 1},${j + 1}] = min(${fmt(g)}, d[${i + 1},${k + 1}] + d[${k + 1},${j + 1}] = ${D[i][k]} + ${D[k][j]}) = ${D[i][j]}.`, k + 1, {[i + "," + k]: "src", [k + "," + j]: "src", [i + "," + j]: "hl"}, {k: k + 1, i: i + 1, j: j + 1}); }
+      }
+      if (!ant) snap(6, `Ingen celler blir bedre med ${k + 1} som mellomnode.`, k + 1, {}, {k: k + 1});
     }
-    if (!ant) snap(5, `Ingen celler blir bedre med ${k + 1} som mellomnode.`, k + 1, {}, {k: k + 1});
+    snap(7, "return D⁽⁵⁾: korteste avstander mellom alle par. Diagonalen er 0, så ingen negative sykler. Θ(n³) tid, og Θ(n³) plass hvis alle D⁽ᵏ⁾ tas vare på.", 5);
+  } else {
+    const B = "FLOYD-WARSHALL′";
+    const snap = (l, note, c = {}, cp = {}, vars = {}) => S.push({b: B, l, note, tabs:[{n:"D", hj:"", rh:H, ch:H, v:D.map(r => r.slice()), c}, {n:"Π", hj:"", rh:H, ch:H, v:P.map(r => r.slice()), c: cp}], vars});
+    snap(1, "D = W. πᵢⱼ = i der det går en kant fra i til j, ellers NIL.");
+    for (let k = 0; k < n; k++){
+      const kc = {}; for (let t = 0; t < n; t++){ kc[k + "," + t] = "src"; kc[t + "," + k] = "src"; }
+      snap(2, `k = ${k + 1}.`, kc, {}, {k: k + 1});
+      snap(3, `i går fra 1 til ${n} ...`, kc, {}, {k: k + 1}); snap(4, `... og j fra 1 til ${n}. Bare parene der testen slår til, vises under.`, kc, {}, {k: k + 1});
+      let ant = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+        if (D[i][k] + D[k][j] < D[i][j]){ const g = D[i][j]; ant++;
+          const c = {[i + "," + k]: "src", [k + "," + j]: "src", [i + "," + j]: "hl"};
+          snap(5, `d[${i + 1},${j + 1}] = ${fmt(g)} > ${D[i][k]} + ${D[k][j]}.`, c, {}, {k: k + 1, i: i + 1, j: j + 1});
+          D[i][j] = D[i][k] + D[k][j]; snap(6, `d[${i + 1},${j + 1}] = ${D[i][j]}.`, c, {}, {k: k + 1, i: i + 1, j: j + 1});
+          P[i][j] = P[k][j]; snap(7, `π[${i + 1},${j + 1}] = π[${k + 1},${j + 1}] = ${P[i][j]}: på veien via ${k + 1} er forgjengeren til ${j + 1} den samme som på veien fra ${k + 1}.`, {[i + "," + j]: "hl"}, {[k + "," + j]: "src", [i + "," + j]: "hl"}, {k: k + 1, i: i + 1, j: j + 1}); }
+      }
+      if (!ant) snap(5, `Ingen par blir bedre med ${k + 1} som mellomnode.`, {}, {}, {k: k + 1});
+    }
+    snap(8, "return D og Π. Én matrise holder (Θ(n²) plass), fordi rad og kolonne k ikke endres i runde k. Se PRINT-ALL-PAIRS-SHORTEST-PATH for å skrive ut veiene.");
   }
-  snap(6, "return D⁽⁵⁾: korteste avstander mellom alle par. Diagonalen er 0, så ingen negative sykler. Θ(n³).", 5);
   return S;
  }});
 V.push({id:"transitive-closure", navn:"Transitive-Closure", t:"T11", blokker:["TRANSITIVE-CLOSURE"], fast:"Grafen er fast (CLRS fig. 23.5): kanter 2→3, 2→4, 3→2, 4→1, 4→3.",
  inn:[], lag(){
-  const n = 4, E = [[2,3],[2,4],[3,2],[4,1],[4,3]], T = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j || E.some(e => e[0] === i + 1 && e[1] === j + 1) ? 1 : 0)), S = [], H = [1,2,3,4];
+  const n = 4, E = [[2,3],[2,4],[3,2],[4,1],[4,3]], T = Array.from({length: n}, () => Array(n).fill("")), S = [], H = [1,2,3,4];
   const snap = (l, note, k, c = {}, vars = {}) => S.push({l, note, tabs:[{n:`T⁽${k}⁾`, hj:"", rh:H, ch:H, v:T.map(r => r.slice()), c}], vars});
-  snap(1, "T⁽⁰⁾: 1 på diagonalen og der det går en kant.", 0);
+  snap(1, "Lag T⁽⁰⁾.", 0);
+  for (let i = 0; i < n; i++){ snap(2, `i = ${i + 1}.`, 0, {}, {i: i + 1}); for (let j = 0; j < n; j++){
+    if (!j) snap(3, "j går fra 1 til n.", 0, {}, {i: i + 1});
+    if (i === j || E.some(e => e[0] === i + 1 && e[1] === j + 1)){ snap(4, i === j ? `i = j = ${i + 1}.` : `(${i + 1}, ${j + 1}) er en kant.`, 0, {[i + "," + j]: "hl"}, {i: i + 1, j: j + 1}); T[i][j] = 1; snap(5, `t[${i + 1},${j + 1}] = 1.`, 0, {[i + "," + j]: "hl"}, {i: i + 1, j: j + 1}); }
+    else { snap(4, `i ≠ j og ingen kant (${i + 1}, ${j + 1}).`, 0, {[i + "," + j]: "hl"}, {i: i + 1, j: j + 1}); T[i][j] = 0; snap(6, `t[${i + 1},${j + 1}] = 0.`, 0, {[i + "," + j]: "hl"}, {i: i + 1, j: j + 1}); } } }
   for (let k = 0; k < n; k++){
-    snap(2, `k = ${k + 1}.`, k + 1, {}, {k: k + 1}); let ant = 0;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!T[i][j] && T[i][k] && T[k][j]){ T[i][j] = 1; ant++; snap(3, `t[${i + 1},${j + 1}] = 0 ∨ (t[${i + 1},${k + 1}] ∧ t[${k + 1},${j + 1}]) = 1: ${i + 1} når ${k + 1} og ${k + 1} når ${j + 1}.`, k + 1, {[i + "," + k]: "src", [k + "," + j]: "src", [i + "," + j]: "hl"}, {k: k + 1, i: i + 1, j: j + 1}); }
-    if (!ant) snap(3, `Ingen nye 1-ere med ${k + 1} som mellomnode.`, k + 1, {}, {k: k + 1});
+    snap(7, `k = ${k + 1}.`, k, {}, {k: k + 1});
+    snap(8, `Lag T⁽${k + 1}⁾ som en kopi av T⁽${k}⁾.`, k + 1, {}, {k: k + 1});
+    snap(9, `i og j går fra 1 til ${n} ...`, k + 1, {}, {k: k + 1}); snap(10, "... bare cellene som blir 1, vises under.", k + 1, {}, {k: k + 1}); let ant = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!T[i][j] && T[i][k] && T[k][j]){ T[i][j] = 1; ant++; snap(11, `t[${i + 1},${j + 1}] = 0 ∨ (t[${i + 1},${k + 1}] ∧ t[${k + 1},${j + 1}]) = 1: ${i + 1} når ${k + 1} og ${k + 1} når ${j + 1}.`, k + 1, {[i + "," + k]: "src", [k + "," + j]: "src", [i + "," + j]: "hl"}, {k: k + 1, i: i + 1, j: j + 1}); }
+    if (!ant) snap(11, `Ingen nye 1-ere med ${k + 1} som mellomnode.`, k + 1, {}, {k: k + 1});
   }
-  snap(0, "Ferdig: t[i,j] = 1 hvis og bare hvis det finnes en sti fra i til j. Node 1 når ingen andre.", 4);
+  snap(12, "return T⁽⁴⁾: t[i,j] = 1 hvis og bare hvis det finnes en sti fra i til j. Node 1 når ingen andre.", 4);
   return S;
  }});
 
@@ -765,25 +885,27 @@ V.push({id:"ford-fulkerson", navn:"Ford-Fulkerson (Edmonds-Karp)", t:"T12", blok
   const cf = (u, v) => (c[u + ">" + v] !== undefined ? c[u + ">" + v] - f[u + ">" + v] : 0) + (c[v + ">" + u] !== undefined ? f[v + ">" + u] : 0);
   const verdi = () => G.kanter.filter(k => k[0] === "s").reduce((s, k) => s + f["s>" + k[1]], 0);
   const snap = (l, note, ek = {}) => S.push({l, note, graf:{n:ek.n || {}, el:Object.fromEntries(G.kanter.map(([u, v]) => [u + ">" + v, f[u + ">" + v] + "/" + c[u + ">" + v]])), e:ek.e || {}}, vars:{"|f|": verdi(), ...(ek.vars || {})}, lister: ek.sti ? [{n:"p", v:ek.sti}] : []});
-  snap(1, "Start med f = 0 på alle kanter. Etikettene viser f/c.");
+  snap(1, "For hver kant (u, v) ∈ G.E:");
+  snap(2, "(u, v).f = 0. Etikettene viser f/c.");
   for (;;){
     const pre = {s: null}, Q = ["s"];
     while (Q.length && !("t" in pre)){ const u = Q.shift(); for (const v of N) if (!(v in pre) && cf(u, v) > 0){ pre[v] = u; Q.push(v); } }
     if (!("t" in pre)){
       const Sset = new Set(Object.keys(pre)); const n = {}; N.forEach(v => n[v] = Sset.has(v) ? "svart" : "");
       const snitt = G.kanter.filter(([u, v]) => Sset.has(u) && !Sset.has(v));
-      snap(2, `Ingen forøkende sti finnes. Maks flyt = ${verdi()}. Nodene som kan nås fra s i restnettet (blå) gir et minimalt snitt med kapasitet ${snitt.reduce((s, k) => s + k[2], 0)} (røde kanter). Linje 6 (oppheve flyt) trengs ikke i dette eksempelet.`, {n, e:Object.fromEntries(snitt.map(([u, v]) => [u + ">" + v, "forkastet"]))});
+      snap(3, `Ingen forøkende sti finnes.`);
+      snap(9, `return f. Maks flyt = ${verdi()}. Nodene som kan nås fra s i restnettet (blå) gir et minimalt snitt med kapasitet ${snitt.reduce((s, k) => s + k[2], 0)} (røde kanter). Linje 8 (oppheve flyt) trengs ikke i dette eksempelet.`, {n, e:Object.fromEntries(snitt.map(([u, v]) => [u + ">" + v, "forkastet"]))});
       break;
     }
     const sti = []; let v = "t"; while (v !== null){ sti.unshift(v); v = pre[v]; }
     const par = sti.slice(1).map((v2, i) => [sti[i], v2]); const e = {}; par.forEach(([a, b]) => { e[c[a + ">" + b] !== undefined ? a + ">" + b : b + ">" + a] = "sti"; });
-    snap(2, `BFS i restnettet finner den korteste stien p = ${sti.join(" → ")}.`, {e, sti});
+    snap(3, `BFS i restnettet finner den korteste stien p = ${sti.join(" → ")}.`, {e, sti});
     const cp = Math.min(...par.map(([a, b]) => cf(a, b)));
-    snap(3, `c_f(p) = min(${par.map(([a, b]) => cf(a, b)).join(", ")}) = ${cp}.`, {e, sti, vars:{"c_f(p)": cp}});
-    snap(4, `Oppdater flyten langs hver kant på p.`, {e, sti, vars:{"c_f(p)": cp}});
+    snap(4, `c_f(p) = min(${par.map(([a, b]) => cf(a, b)).join(", ")}) = ${cp}.`, {e, sti, vars:{"c_f(p)": cp}});
+    snap(5, `Oppdater flyten langs hver kant på p.`, {e, sti, vars:{"c_f(p)": cp}});
     for (const [a, b] of par){
-      if (c[a + ">" + b] !== undefined && c[a + ">" + b] - f[a + ">" + b] >= cp){ f[a + ">" + b] += cp; snap(5, `(${a}, ${b}) ∈ E: f(${a}, ${b}) = ${f[a + ">" + b]}.`, {e:{...e, [a + ">" + b]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); }
-      else { f[b + ">" + a] -= cp; snap(6, `(${a}, ${b}) er en bakoverkant i restnettet: f(${b}, ${a}) = ${f[b + ">" + a]} (flyt oppheves).`, {e:{...e, [b + ">" + a]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); }
+      if (c[a + ">" + b] !== undefined && c[a + ">" + b] - f[a + ">" + b] >= cp){ snap(6, `(${a}, ${b}) ∈ E.`, {e:{...e, [a + ">" + b]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); f[a + ">" + b] += cp; snap(7, `f(${a}, ${b}) = ${f[a + ">" + b]}.`, {e:{...e, [a + ">" + b]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); }
+      else { snap(6, `(${a}, ${b}) ∉ E.`, {e:{...e, [b + ">" + a]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); f[b + ">" + a] -= cp; snap(8, `(${a}, ${b}) er en bakoverkant i restnettet: f(${b}, ${a}) = ${f[b + ">" + a]} (flyt oppheves).`, {e:{...e, [b + ">" + a]: "aktiv"}, sti, vars:{"c_f(p)": cp}}); }
     }
   }
   return S;
@@ -813,7 +935,7 @@ V.push({id:"gale-shapley", navn:"Gale-Shapley", t:"T14", blokker:["GALE-SHAPLEY"
   return S;
  }});
 
-Object.defineProperty(window, "KODEVIS", {configurable: true, get: () => V.map(v => ({id: v.id, navn: v.navn, t: v.t, ov: v.ov}))});
+Object.defineProperty(window, "KODEVIS", {configurable: true, get: () => V.map(v => ({id: v.id, navn: v.navn, t: v.t, ov: v.ov, fl: v.fl}))});
 
 // ---------- side ----------
 let aktiv = null, steg = [], idx = 0, auto = null, verdier = {}, feil = "", feilTekst = "";
@@ -843,9 +965,9 @@ EXT.routes.kode = parts => {
   const grupper = {}; V.slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0).forEach(x => (grupper[x.t] = grupper[x.t] || []).push(x));
   const knapp = x => `<a class="btn ${x.ov ? "ov" : ""} ${x.id === aktiv ? "primary" : ""}" href="#/kode/${x.id}">${esc(x.navn)}</a>`;
   return `<h1>Kodevisualisering</h1><p class="lead">Pseudokoden fra teorisidene og funksjonene fra øvingene, kjørt linje for linje. Den markerte linjen er den som utføres, og til høyre ser du hva den gjør med tabellene, grafen eller treet. Bruk piltastene for å gå fram og tilbake.</p>
-  <details class="toc"><summary>Velg algoritme (${V.length})</summary>${Object.entries(grupper).map(([t, xs]) => `<div class="kv-valg"><span class="chip" style="align-self:center">${t}</span>${xs.filter(x => !x.ov).map(knapp).join("")}${xs.some(x => x.ov) ? `<span class="sep">fra øvingene:</span>${xs.filter(x => x.ov).map(knapp).join("")}` : ""}</div>`).join("")}</details>
+  <details class="toc"><summary>Velg algoritme (${V.length})</summary>${Object.entries(grupper).map(([t, xs]) => `<div class="kv-valg"><span class="chip" style="align-self:center">${t}</span>${xs.filter(x => !x.ov && !x.fl).map(knapp).join("")}${xs.some(x => x.fl) ? `<span class="sep">fra forelesningene:</span>${xs.filter(x => x.fl).map(knapp).join("")}` : ""}${xs.some(x => x.ov) ? `<span class="sep">fra øvingene:</span>${xs.filter(x => x.ov).map(knapp).join("")}` : ""}</div>`).join("")}</details>
   <div class="card" id="kv-root" style="margin-top:.8rem">
-  <div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:1.1rem">${esc(v.navn)}</b><span>${v.ov ? `<span class="chip warn">Øving ${esc(v.ov)}</span> ` : ""}<a class="chip acc" href="#/teori/${v.t}">${v.t} ${esc(T ? T.tittel : "")}</a></span></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:1.1rem">${esc(v.navn)}</b><span>${v.ov ? `<span class="chip warn">Øving ${esc(v.ov)}</span> ` : ""}${v.fl ? `<span class="chip ok">Forelesning ${esc(v.fl)}</span> ` : ""}<a class="chip acc" href="#/teori/${v.t}">${v.t} ${esc(T ? T.tittel : "")}</a></span></div>
   ${v.om ? `<p class="small" style="margin:.4rem 0">${esc(v.om)}</p>` : ""}
   ${v.inn.length ? `<div class="kv-inn">${v.inn.map(f => `<label>${esc(f.lab)}<input data-kv="${f.k}" value="${esc(verdier[aktiv][f.k])}"></label>`).join("")}<button class="btn primary" id="kv-kjor">Kjør</button>${v.inn.some(f => f.tilf() !== "") ? `<button class="btn" id="kv-tilf">${v.inn.some(f => f.k === "w") ? "Nye vekter" : "Tilfeldig"}</button>` : ""}<button class="btn" id="kv-std">Standard</button></div>` : ""}
   ${feil ? `<div class="kv-feil">${esc(feil)} ${feilTekst}</div>` : ""}
@@ -878,10 +1000,10 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "ArrowRight" && idx < steg.length - 1){ idx++; tegnSteg(); ev.preventDefault(); }
   if (ev.key === "ArrowLeft" && idx > 0){ idx--; tegnSteg(); ev.preventDefault(); }
 });
-const sok = v => ({h:`#/kode/${v.id}`, t:`Kodevisualisering: ${v.navn}`, s: v.ov ? `Fra øving ${v.ov}, steg for steg` : "Kode steg for steg", x:("kode pseudokode visualisering steg linje øving " + v.navn + " " + v.id).toLowerCase()});
+const sok = v => ({h:`#/kode/${v.id}`, t:`Kodevisualisering: ${v.navn}`, s: v.ov ? `Fra øving ${v.ov}, steg for steg` : v.fl ? `Fra forelesning ${v.fl}, steg for steg` : "Kode steg for steg", x:("kode pseudokode visualisering steg linje øving forelesning lysark " + v.navn + " " + v.id).toLowerCase()});
 EXT.search.push(...V.map(sok));
 // Felles hjelpere for kode-2.js og kode-3.js (funksjonene fra øvingene)
 const sirkel = (navn, W = 560, H = 330) => Object.fromEntries(navn.map((v, i) => [v, [Math.round(W / 2 + (W / 2 - 60) * Math.sin(2 * Math.PI * i / navn.length)), Math.round(H / 2 - (H / 2 - 45) * Math.cos(2 * Math.PI * i / navn.length))]]));
 window.__KV = {V, blokker, delBlokker, radFor, ny: v => { V.push(v); EXT.search.push(sok(v)); },
-  h: {esc, fmt, R, kopi, tall, tilf, unike, heapTre, heapify, noder, adj, eid, vektt, sssp, relax, sirkel}};
+  h: {esc, fmt, R, kopi, tall, tilf, unike, heapTre, heapify, noder, adj, eid, vektt, sssp, relax, initSS, sirkel}};
 })();
