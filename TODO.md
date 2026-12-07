@@ -58,6 +58,13 @@ Eksamen: onsdag 09.12.2026 kl. 15:00 (4 t, kode E: ingen hjelpemidler).
 - [x] Hver visualisering sjekker svaret sitt mot en enkel referanseløsning (intern feil hvis de er uenige); testet med 25 tilfeldige kjøringer per algoritme.
 - Ikke med: Can-Escape (labyrint) og New-SSSP, fordi pseudokoden bare finnes som bilde i øvingen, og ren Edmonds-Karp (max_flow), som allerede er dekket av Ford-Fulkerson.
 
+## Versjon 13 (07.12) – ferdig
+- [x] Oppgavegeneratorer for T13: hva følger av en reduksjon, sjekk et sertifikat (HAM-CYCLE, VERTEX-COVER, SUBSET-SUM), oppfyll en 3-CNF-formel, og minste nodedekning / største uavhengige mengde / største klikk.
+- [x] Oppgavegeneratorer for T14: Gale-Shapley-resultat, blokkerende par og antall frierier. Gale-Shapley er testet mot alle perfekte matchinger (stabil og frier-optimal).
+
+## Versjon 12 (06.12) – ferdig
+- [x] Egen side «Kjøretider» under Øv: alle funksjonene fra teorien med beste, gjennomsnitt og verste kjøretid og krav, i samme rekkefølge som teorien.
+
 ## Versjon 11 (06.12) – ferdig
 - [x] Gikk gjennom pseudokoden på alle forelesningslysarkene (F1, F2a, F3–F13) og la til det som manglet i kodevisualiseringen (`js/kode-4.js`, merket «Forelesning N»): stakk (Stack-Empty/Push/Pop), dobbeltlenket liste (List-Search/Prepend/Insert/Delete), direkte adressering, Multipop, Table-Insert, Randomized-Quicksort, Randomized-Select, Select med Partition-Around, Xidar-Non-Sort og Unstable-Non-Sort, Heap-Selection-Sort (begge variantene), naiv Cut-Rod, Bottom-Up-Cut-Rod, Print-LCS, Knapsack og Knapsack′, Decode-PFC, Traverse og Traverse′, Connected-Components og Same-Component, Print-All-Pairs-Shortest-Path, Find-Path via beslutning, Find-Shortest-Path og Find-Shortest-Weighted-Path, Verify-Short-Path og Verify-Long-Path. I tillegg bipartitt matching og traversering med kø/stakk/prioritetskø, som lysarkene bare viser med figurer.
 - [x] Prosedyrer som fantes fra før, er skrevet om så linjeinndelingen og navnene følger lysarkene (en ting per linje), både i teorien og i visualiseringene: Enqueue/Dequeue, kjedet hashing, Merge-Sort og Merge (med vaktposter, nå også steg for steg), Partition, Quicksort, Bisect, Counting-Sort, Bucket-Sort, Max-Heapify (med m), Build-Max-Heap, prioritetskøen (Max-Heap-Maximum/Extract-Max/Increase-Key/Insert), Tree-Search (iterativ og rekursiv), Tree-Insert, Memoized-Cut-Rod, LCS-Length med b-tabell, Greedy-Activity-Selector, Rec-Act-Sel, Huffman, BFS, DFS og DFS-Visit, Topological-Sort, disjunkte mengder, Kruskal, Prim, Initialize-Single-Source, Relax, Bellman-Ford, Dag-Shortest-Paths, Dijkstra (med Decrease-Key), Floyd-Warshall og Floyd-Warshall′ med Π, Transitive-Closure og Ford-Fulkerson.
