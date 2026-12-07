@@ -241,6 +241,144 @@ function genHuffman(){
     losning:`<p>Slå hele tiden sammen de to minste frekvensene. Kodelengdene blir ${tegn.map(t => `${t}: ${dyp[t]}`).join(", ")}.</p><p><b>Svar: ${kost}</b>. (Med like frekvenser kan treet se forskjellig ut, men kostnaden er den samme. En fast kode med ${Math.ceil(Math.log2(n))} bit ville kostet ${fast}.)</p>`};
 }
 
+// ---------- 12. T13: Hva kan vi slutte av en reduksjon? ----------
+const NPC = ["3-CNF-SAT", "SAT", "CLIQUE", "VERTEX-COVER", "HAM-CYCLE", "TSP", "SUBSET-SUM"];
+function genReduksjon(){
+  const A = pick(NPC), X = pick(["PROBLEM-X", "SKOLERUTE", "LAGERPLASS", "TURNERING", "ROBOTRUTE"]);
+  const typer = [
+    {gitt:`${A} er NP-komplett, og du har vist ${A} ≤ₚ ${X}.`, svar:`${X} er NP-hard`, hvorfor:`Alt i NP kan reduseres til ${A}, og ${A} kan reduseres til ${X}. Reduksjoner kan settes sammen, så ${X} er minst like vanskelig: NP-hard. For NP-komplett må du i tillegg vise ${X} ∈ NP.`},
+    {gitt:`${A} er NP-komplett, du har vist ${A} ≤ₚ ${X}, og en løsning på ${X} kan sjekkes i polynomisk tid.`, svar:`${X} er NP-komplett`, hvorfor:`${A} ≤ₚ ${X} gir at ${X} er NP-hard, og polynomisk verifisering gir ${X} ∈ NP. Begge deler til sammen er NP-komplett.`},
+    {gitt:`${A} er NP-komplett, og du har vist ${X} ≤ₚ ${A}.`, svar:`Ingenting om hvor vanskelig ${X} er`, hvorfor:`Feil retning: å redusere ${X} til et vanskelig problem viser bare at ${X} ikke er vanskeligere enn ${A} (${X} ∈ NP hvis reduksjonen er polynomisk). ${X} kan godt ligge i P.`},
+    {gitt:`Du har vist ${A} ≤ₚ ${X}, og noen finner en polynomisk algoritme for ${X}.`, svar:`P = NP`, hvorfor:`Da kan ${A} løses i polynomisk tid (reduser, og løs ${X}). Siden ${A} er NP-komplett, kan da alt i NP løses i polynomisk tid.`},
+    {gitt:`Du har vist ${X} ≤ₚ ${A}, og ${X} kan løses i polynomisk tid.`, svar:`Ingenting nytt om ${A}`, hvorfor:`At den enkle siden (${X}) er i P, sier ingenting om den vanskelige siden. Kunnskapen flyter fra B til A bare når B er lett: A ≤ₚ B og B ∈ P gir A ∈ P.`},
+  ];
+  const t = pick(typer);
+  const alle = [`${X} er NP-hard`, `${X} er NP-komplett`, `${X} ∈ P`, `Ingenting om hvor vanskelig ${X} er`, `P = NP`, `Ingenting nytt om ${A}`, `${A} ∈ P`];
+  return {...mc(t.svar, shuffle(alle.filter(x => x !== t.svar))),
+    sp:`${t.gitt} Hva kan du slutte?`,
+    losning:`<p>Husk retningen: kjent vanskelig A ≤ₚ nytt B gjør B vanskelig. Lett B gjør A lett.</p><p>${t.hvorfor}</p><p><b>Svar: ${t.svar}</b></p>`};
+}
+
+// ---------- 13. T13: Klikk, uavhengig mengde og nodedekning ----------
+function tilfGraf(n, p){ const E = []; for (let u = 0; u < n; u++) for (let v = u + 1; v < n; v++) if (Math.random() < p) E.push([u, v]); return E; }
+const NN = "abcdefgh";
+const kanttekst = E => E.map(([u, v]) => NN[u] + NN[v]).join(", ");
+function genDekning(){
+  const n = 6; let E; do { E = tilfGraf(n, .45); } while (E.length < 5 || E.length > 10);
+  const har = (u, v) => E.some(([a, b]) => (a === u && b === v) || (a === v && b === u));
+  let vc = n, kl = 0;
+  for (let m = 0; m < 1 << n; m++){
+    const S = [...Array(n).keys()].filter(i => m >> i & 1);
+    if (E.every(([u, v]) => (m >> u & 1) || (m >> v & 1))) vc = Math.min(vc, S.length);
+    if (S.every((u, i) => S.slice(i + 1).every(v => har(u, v)))) kl = Math.max(kl, S.length);
+  }
+  const ui = n - vc;
+  const hva = pick(["vc", "ui", "kl"]);
+  const svar = String(hva === "vc" ? vc : hva === "ui" ? ui : kl);
+  const navn = {vc:"minste nodedekning (vertex cover)", ui:"største uavhengige mengde", kl:"største klikk"}[hva];
+  return {...mc(svar, [String(vc), String(ui), String(kl), String(+svar + 1), String(Math.max(1, +svar - 1)), String(n - kl)]),
+    sp:`Urettet graf med noder a–f og kanter ${kanttekst(E)}. Hvor mange noder har en ${navn}?`,
+    losning:`<p>Sammenhenger: S er en nodedekning hvis og bare hvis V − S er en uavhengig mengde, og en uavhengig mengde i G er en klikk i komplementgrafen. Derfor er største uavhengige mengde = n − minste nodedekning.</p><p>Her: minste nodedekning ${vc}, største uavhengige mengde ${n} − ${vc} = ${ui}, største klikk ${kl}.</p><p><b>Svar: ${svar}</b>. Generelt er dette NP-hardt; med 6 noder kan vi prøve alle 2⁶ delmengder.</p>`};
+}
+
+// ---------- 14. T13: Oppfyll en 3-CNF-formel ----------
+function genSat(){
+  const V = ["x", "y", "z"], lit = () => { const i = R(0, 2); return {i, neg: Math.random() < .5}; };
+  const sann = (F, a) => F.every(k => k.some(l => (a >> l.i & 1) !== +l.neg));
+  let F, ok;
+  do { F = Array.from({length: R(4, 5)}, () => { let k; do { k = [lit(), lit(), lit()]; } while (new Set(k.map(l => l.i)).size < 3); return k; });
+    ok = [...Array(8).keys()].filter(a => sann(F, a)); } while (!ok.length || ok.length > 3);
+  const ikke = shuffle([...Array(8).keys()].filter(a => !ok.includes(a)));
+  const tekst = a => V.map((v, i) => `${v} = ${a >> i & 1 ? 1 : 0}`).join(", ");
+  const lt = l => (l.neg ? "¬" : "") + V[l.i];
+  const r = pick(ok);
+  const brutt = a => F.findIndex(k => !k.some(l => (a >> l.i & 1) !== +l.neg));
+  return {...mc(tekst(r), ikke.slice(0, 3).map(tekst)),
+    sp:`Formelen er ${F.map(k => "(" + k.map(lt).join(" ∨ ") + ")").join(" ∧ ")}. Hvilken tilordning gjør formelen sann?`,
+    losning:`<p>En 3-CNF-formel er sann når hver klausul har minst én sann literal. Det er nettopp sertifikat-sjekken som viser at 3-CNF-SAT ∈ NP: den tar lineær tid.</p><p>${ikke.slice(0, 3).map(a => `${tekst(a)} gjør klausul ${brutt(a) + 1} usann.`).join(" ")}</p><p><b>Svar: ${tekst(r)}</b>${ok.length > 1 ? ` (formelen har ${ok.length} oppfyllende tilordninger)` : ""}.</p>`};
+}
+
+// ---------- 15. T13: Sjekk et sertifikat ----------
+function genSertifikat(){
+  const type = pick(["ham", "sum", "vc"]);
+  if (type === "sum"){
+    const S = Array.from({length: 6}, () => R(2, 25)); const idx = shuffle([...Array(6).keys()]).slice(0, R(2, 4));
+    const t = idx.reduce((s, i) => s + S[i], 0);
+    const lag = () => { let a; do { a = shuffle([...Array(6).keys()]).slice(0, R(2, 4)); } while (a.reduce((s, i) => s + S[i], 0) === t); return a; };
+    const f = a => "{" + a.map(i => S[i]).sort((x, y) => x - y).join(", ") + "}";
+    const d = []; while (d.length < 3){ const x = f(lag()); if (!d.includes(x) && x !== f(idx)) d.push(x); }
+    return {...mc(f(idx), d),
+      sp:`SUBSET-SUM: S = {${S.join(", ")}} og t = ${t}. Hvilket sertifikat viser at svaret er ja?`,
+      losning:`<p>Sertifikatet er en delmengde; verifikatoren summerer den og sammenligner med t, i lineær tid.</p><p>${f(idx)}: ${idx.map(i => S[i]).join(" + ")} = ${t}.</p><p><b>Svar: ${f(idx)}</b></p>`};
+  }
+  if (type === "vc"){
+    const n = 6; let E; do { E = tilfGraf(n, .4); } while (E.length < 5 || E.length > 9);
+    const dekker = m => E.every(([u, v]) => (m >> u & 1) || (m >> v & 1));
+    const k = R(3, 4), sett = [...Array(1 << n).keys()].filter(m => [...Array(n).keys()].filter(i => m >> i & 1).length === k);
+    const ja = sett.filter(dekker), nei = shuffle(sett.filter(m => !dekker(m)));
+    if (!ja.length || nei.length < 3) return genSertifikat();
+    const f = m => "{" + [...Array(n).keys()].filter(i => m >> i & 1).map(i => NN[i]).join(", ") + "}";
+    const r = pick(ja), mangler = m => E.find(([u, v]) => !(m >> u & 1) && !(m >> v & 1));
+    return {...mc(f(r), nei.slice(0, 3).map(f)),
+      sp:`VERTEX-COVER: graf med noder a–f og kanter ${kanttekst(E)}, k = ${k}. Hvilken mengde er et gyldig sertifikat (en nodedekning med ${k} noder)?`,
+      losning:`<p>Sjekk at hver kant har minst ett endepunkt i mengden: O(E).</p><p>${nei.slice(0, 3).map(m => `${f(m)} dekker ikke kanten ${NN[mangler(m)[0]]}${NN[mangler(m)[1]]}.`).join(" ")}</p><p><b>Svar: ${f(r)}</b></p>`};
+  }
+  // Hamilton-sykel
+  const n = 5, perm = shuffle([...Array(n).keys()]);
+  const E = perm.map((u, i) => [u, perm[(i + 1) % n]].sort());
+  while (E.length < 7){ const u = R(0, n - 1), v = R(0, n - 1); if (u !== v && !E.some(e => e[0] === Math.min(u, v) && e[1] === Math.max(u, v))) E.push([Math.min(u, v), Math.max(u, v)]); }
+  const har = (u, v) => E.some(([a, b]) => (a === Math.min(u, v) && b === Math.max(u, v)));
+  const gyldig = p => p.every((u, i) => har(u, p[(i + 1) % n]));
+  const f = p => "⟨" + [...p, p[0]].map(i => NN[i]).join(", ") + "⟩";
+  const d = []; let forsok = 0;
+  while (d.length < 3 && forsok++ < 200){ const p = Math.random() < .2 ? [...perm.slice(0, n - 1), perm[1]] : shuffle([...Array(n).keys()]); if (!gyldig(p) || new Set(p).size < n){ const x = f(p); if (!d.includes(x)) d.push(x); } }
+  E.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return {...mc(f(perm), d),
+    sp:`HAM-CYCLE: urettet graf med noder a–e og kanter ${kanttekst(E)}. Hvilket sertifikat er en Hamilton-sykel?`,
+    losning:`<p>Sjekk at sertifikatet besøker hver node nøyaktig én gang, og at hvert par av naboer i rekkefølgen (også siste til første) er en kant. Det tar polynomisk tid, så HAM-CYCLE ∈ NP.</p><p><b>Svar: ${f(perm)}</b></p>`};
+}
+
+// ---------- 16–18. T14: Stabil matching ----------
+const FR = ["A", "B", "C", "D"], MO = ["W", "X", "Y", "Z"];
+function prefer(n){ return {f: Array.from({length: n}, () => shuffle([...Array(n).keys()])), m: Array.from({length: n}, () => shuffle([...Array(n).keys()]))}; }
+function galeShapley(n, fp, mp){ // fp[a] = mottakere i rekkefølge, mp[b] = friere i rekkefølge
+  const neste = Array(n).fill(0), partner = Array(n).fill(-1), fri = [...Array(n).keys()]; let frier = 0;
+  while (fri.length){ const a = fri.shift(), b = fp[a][neste[a]++]; frier++;
+    if (partner[b] < 0) partner[b] = a; else if (mp[b].indexOf(a) < mp[b].indexOf(partner[b])){ fri.push(partner[b]); partner[b] = a; } else fri.unshift(a); }
+  const m = Array(n); partner.forEach((a, b) => m[a] = b); return {m, frier}; // m[a] = mottaker
+}
+const prefTekst = (n, P) => `<br><span style="display:inline-block;margin:.3rem 1.5rem .3rem 0;vertical-align:top">${FR.slice(0, n).map((a, i) => `<b>${a}</b>: ${P.f[i].map(j => MO[j]).join(" > ")}`).join("<br>")}</span><span style="display:inline-block;margin:.3rem 0;vertical-align:top">${MO.slice(0, n).map((b, i) => `<b>${b}</b>: ${P.m[i].map(j => FR[j]).join(" > ")}`).join("<br>")}</span><br>`;
+const mTekst = m => "{" + m.map((b, a) => FR[a] + "–" + MO[b]).join(", ") + "}";
+function blokkerende(n, P, m){ const r = []; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++){ if (m[a] === b) continue; const a2 = m.indexOf(b);
+  if (P.f[a].indexOf(b) < P.f[a].indexOf(m[a]) && P.m[b].indexOf(a) < P.m[b].indexOf(a2)) r.push([a, b]); } return r; }
+function permer(n){ const r = []; const p = (a, rest) => { if (!rest.length) r.push(a); rest.forEach((x, i) => p([...a, x], [...rest.slice(0, i), ...rest.slice(i + 1)])); }; p([], [...Array(n).keys()]); return r; }
+function genGS(){
+  const n = R(3, 4), P = prefer(n), {m} = galeShapley(n, P.f, P.m);
+  const omv = galeShapley(n, P.m, P.f).m, mb = Array(n); omv.forEach((a, b) => mb[a] = b); // mottaker-optimal
+  const andre = shuffle(permer(n).map(mTekst).filter(x => x !== mTekst(m)));
+  const distr = [mTekst(mb), ...andre];
+  return {...mc(mTekst(m), distr),
+    sp:`Kjør Gale-Shapley med ${FR.slice(0, n).join(", ")} som friere. Preferanser (best først): ${prefTekst(n, P)} Hvilken matching blir resultatet?`,
+    losning:`<p>En ledig frier frir til den høyeste på listen sin som han ikke har fridd til. Mottakeren sier ja hvis hun er ledig eller foretrekker den nye. Resultatet er den frier-optimale stabile matchingen, uansett rekkefølge på de ledige frierne.</p><p><b>Svar: ${mTekst(m)}</b>${mTekst(mb) !== mTekst(m) ? `. Med ${MO.slice(0, n).join(", ")} som friere blir det ${mTekst(mb)}, som også er stabil.` : ". Her gir det samme resultat begge veier, så dette er den eneste stabile matchingen."}</p>`};
+}
+function genBlokk(){
+  const n = R(3, 4), P = prefer(n), m = shuffle([...Array(n).keys()]), bl = blokkerende(n, P, m);
+  const ikke = shuffle([...Array(n).keys()].flatMap(a => [...Array(n).keys()].filter(b => m[a] !== b && !bl.some(x => x[0] === a && x[1] === b)).map(b => `(${FR[a]}, ${MO[b]})`)));
+  const STAB = "Ingen: matchingen er stabil";
+  const svar = bl.length ? `(${FR[bl[0][0]]}, ${MO[bl[0][1]]})` : STAB;
+  const d = bl.length ? [STAB, ...ikke] : ikke;
+  if (d.length < 3) return genBlokk();
+  return {...mc(svar, d),
+    sp:`Preferanser (best først): ${prefTekst(n, P)} Se på matchingen ${mTekst(m)}. Hvilket par er blokkerende?`,
+    losning:`<p>Et par (a, b) som ikke er matchet sammen, er blokkerende hvis a foretrekker b framfor sin partner <i>og</i> b foretrekker a framfor sin partner. Sjekk alle par som ikke er matchet.</p><p>${bl.length ? `Blokkerende par: ${bl.map(([a, b]) => `(${FR[a]}, ${MO[b]})`).join(", ")}.` : "Ingen par oppfyller begge kravene."}</p><p><b>Svar: ${svar}</b></p>`};
+}
+function genFrierier(){
+  const n = R(3, 4), P = prefer(n), {m, frier} = galeShapley(n, P.f, P.m);
+  return {...mc(String(frier), [String(n), String(n * n), String(frier + 1), String(Math.max(n, frier - 1)), String(frier + 2), String(n * n - n + 1)]),
+    sp:`Kjør Gale-Shapley med ${FR.slice(0, n).join(", ")} som friere. Preferanser (best først): ${prefTekst(n, P)} Hvor mange frierier blir det totalt?`,
+    losning:`<p>Tell hvert frieri, også dem som blir avslått. Antallet er det samme uansett rekkefølge på de ledige frierne, siden hver frier går nedover listen til han ender hos sin frier-optimale partner.</p><p>Sluttmatching: ${mTekst(m)}. Hver frier fridde til alle over partneren sin pluss partneren.</p><p><b>Svar: ${frier}</b>. Alltid mellom n = ${n} og n² = ${n * n}.</p>`};
+}
+
 const GEN = window.GEN = [
   {id:"master", t:"T03", navn:"Masterteoremet", lag: genMaster},
   {id:"lokke", t:"T01", navn:"Kjøretid for løkker", lag: genLokke},
@@ -252,7 +390,14 @@ const GEN = window.GEN = [
   {id:"bf", t:"T10", navn:"Bellman-Ford, én runde", lag: genBF},
   {id:"fw", t:"T11", navn:"Floyd-Warshall, én verdi", lag: genFW},
   {id:"rest", t:"T12", navn:"Restkapasitet", lag: genRest},
-  {id:"flyt", t:"T12", navn:"Maks flyt", lag: genFlyt}
+  {id:"flyt", t:"T12", navn:"Maks flyt", lag: genFlyt},
+  {id:"reduksjon", t:"T13", navn:"Hva følger av en reduksjon?", lag: genReduksjon},
+  {id:"sertifikat", t:"T13", navn:"Sjekk et sertifikat", lag: genSertifikat},
+  {id:"sat", t:"T13", navn:"Oppfyll en 3-CNF-formel", lag: genSat},
+  {id:"dekning", t:"T13", navn:"Nodedekning, uavhengig mengde, klikk", lag: genDekning},
+  {id:"gale-shapley", t:"T14", navn:"Gale-Shapley, resultat", lag: genGS},
+  {id:"blokkerende", t:"T14", navn:"Blokkerende par", lag: genBlokk},
+  {id:"frierier", t:"T14", navn:"Antall frierier", lag: genFrierier}
 ];
 
 // ---------- side ----------
